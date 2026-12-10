@@ -1,0 +1,28 @@
+# Relatório de testes
+| ID | Missão | Função/contrato | Entrada/cenário | Resultado esperado | Resultado obtido | Status |
+|---|---|---|---|---|---|---|
+| T01 | M01 | musica_criar | dados válidos | ponteiro não nulo e campos corretos | conforme esperado (ver resultados M01–M04 abaixo) | passou |
+
+## Casos-limite
+- Estrutura vazia:
+- Estrutura com um elemento:
+- Chave inexistente:
+- Falha de alocação (discutir estratégia de simulação):
+
+## Memória
+Registrar comandos de compilação, ferramentas utilizadas e problemas corrigidos.
+
+
+---
+
+## Resultados — M01 a M04
+Executados em 20/11/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
+
+| ID | Missão | Função/contrato | Entrada/cenário | Resultado esperado | Resultado obtido | Status |
+|---|---|---|---|---|---|---|
+| T01 | M01 | musica_criar | dados válidos (1,"Teste","Artista",180) | ponteiro não nulo e campos corretos | ponteiro não nulo; id, título, artista e duração corretos | passou |
+| T02 | M01 | musica_criar | título original alterado depois da criação | música mantém cópia própria | título preservado | passou |
+| T03 | M01 | musica_criar | título e artista com 199 caracteres | truncados em 79 e terminados em `\0` | `strlen == 79` nos dois | passou |
+| T04 | M01 | musica_criar | título `NULL`, artista `NULL`, duração -1 | retorna `NULL` | `NULL` nos três casos | passou |
+| T05 | M01 | musica_destruir | `NULL` e música válida | sem falha; memória liberada | sem falha, sem vazamentos | passou |
+
