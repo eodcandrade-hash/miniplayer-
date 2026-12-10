@@ -37,3 +37,12 @@
 - Evidências de testes: `M04: todos os testes passaram.`; `M02`, `M03` também passam (sem regressões); sanitizers sem erros. Mutações propositais (remover `tamanho--`, remover a atualização de `ant`) são detectadas pelo teste M04.
 - Próxima ação: M05, inserção ordenada e ampliação dos testes.
 
+## Missão M05 — 23/11
+- Integrantes e papéis: Ester codifica, Gabriel revisa.
+- Objetivo: implementar `lse_inserir_ordenado` (inserção em lista já ordenada) e completar `test_m05.c`.
+- O que implementamos: `lse_inserir_ordenado` em `src/lse.c`, com três ponteiros (`ant`, `atual`, `novo`) e o comparador `t_lse_comparador`. Também preenchemos as lacunas do `test_m05.c` (que tinham `assert(1==0)`): lista vazia, início, meio, fim, empates estáveis, argumentos inválidos e reinserção.
+- Decisão técnica e justificativa: o laço avança enquanto `comparar(atual->carga, nova) <= 0`; assim o elemento novo entra depois dos iguais e a inserção é estável. O comparador recebe duas cargas (existente, nova), diferente da busca por chave. Em argumento inválido ou falha de `malloc`, a lista não é alterada (o nó é criado antes de mexer nos ponteiros).
+- Problema encontrado e solução: o enunciado cita `t_comparador` na assinatura, mas o nosso projeto usa `t_lse_comparador` (decisão da M03); mantivemos `t_lse_comparador`. No teste de empates, o `assert(1==0)` ficava depois do `lse_destruir`; reorganizamos para conferir a ordem antes de destruir.
+- Evidências de testes: antes, `test_m05` falhava (`assert(1==0)` e função sem implementação). Depois: `M05: todos os testes passaram.`, e M02, M03 e M04 continuam passando.
+- Próxima ação: pilha (M06).
+

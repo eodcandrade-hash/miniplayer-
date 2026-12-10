@@ -61,3 +61,15 @@ Executados em 20/11/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 - Problemas corrigidos: `lse_buscar` olhava só o primeiro nó; `lse_remover` não atualizava `ant` nem `tamanho`; `lse_remover_inicio` com `assert` invertido; `t_musica` indefinido em `test_m04.c` (tipo local é `musica_t`).
 - Os testes detectam defeitos: removendo propositalmente `tamanho--` de `lse_remover`, ou a atualização de `ant`, ou `tamanho++` de `lse_inserir_fim`, `test_m04` falha.
 
+---
+
+## Resultados — M05 a M08
+Executados em 02/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
+
+| ID | Missão | Função/contrato | Entrada/cenário | Resultado esperado | Resultado obtido | Status |
+|---|---|---|---|---|---|---|
+| T21 | M05 | lse_inserir_ordenado | lista vazia, depois 5 (início), 20 (fim) e 15 (meio) | ordem 5, 10, 15, 20; tamanho 4 | conforme esperado | passou |
+| T22 | M05 | lse_inserir_ordenado | empates: ids 10, 10, 5, 10 (registro tipo música) | 5, depois os 10 na ordem de chegada | estável: primeira, segunda, terceira | passou |
+| T23 | M05 | lse_inserir_ordenado | lista `NULL`, comparador `NULL` | retorna 0; lista inalterada | retornou 0; tamanho e primeiro iguais | passou |
+| T24 | M05 | inserção + remoção | remover 2 e reinserir; esvaziar e inserir de novo | volta à posição correta; lista reutilizável | conforme esperado | passou |
+

@@ -183,3 +183,36 @@ void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar) {
     lista->tamanho--;
     return carga;
 }
+
+
+/* M05: insercao ordenada */
+
+/* insere a carga no lugar certo de uma lista que JA esta ordenada
+ * sem precisar reordenar a lista inteira.
+ * retorna 1 se inseriu; 0 se lista/comparar forem NULL ou faltar memoria */
+
+int lse_inserir_ordenado(t_lse *lista, void *carga, t_lse_comparador comparar) {
+   if (lista == NULL || comparar == NULL) {
+       return 0;
+   }
+   t_elem *novo = criar_elem_lse(carga);
+   if (novo == NULL) {
+       return 0;
+   }
+   /* avanca enquanto o no atual for menor ou igual a carga nova */
+   t_elem *ant = NULL;
+   t_elem *atual = lista->inicio;
+   while (atual != NULL && comparar(atual->carga, carga) <= 0) {
+       ant = atual;
+       atual = atual->prox;
+   }
+   /* liga: ant -> novo -> atual */
+   novo->prox = atual;
+   if (ant == NULL) {
+       lista->inicio = novo; /* entra no inicio (ou lista vazia) */
+   } else {
+       ant->prox = novo;
+   }
+   lista->tamanho++;
+   return 1;
+}

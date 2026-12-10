@@ -132,3 +132,18 @@ Para **cada função**, preencher:
 
 ---
 
+## M05 — Inserção ordenada
+
+### `int lse_inserir_ordenado(t_lse *lista, void *carga, t_lse_comparador comparar)`
+- **Pré-condições:** `lista != NULL` e `comparar != NULL`. A lista já deve estar ordenada pelo **mesmo critério** de `comparar`; a operação não corrige uma lista desordenada.
+- **Comparação:** chamada como `comparar(carga_existente, carga_nova)`. Aqui os **dois** argumentos são cargas (diferente da busca por chave da M04). Retorna negativo, zero ou positivo se a primeira for menor, igual ou maior que a segunda.
+- **Pós-condições:** a carga nova fica na posição que mantém a ordem; `tamanho` aumenta exatamente 1; nenhum nó fica inacessível nem há ciclos.
+- **Empates (estabilidade):** a carga nova é inserida **depois** de todas as que têm a mesma chave, preservando a ordem de chegada. Na prática, o percurso avança enquanto `comparar(atual, nova) <= 0`.
+- **Retorno:** `1` no sucesso; `0` se `lista` ou `comparar` forem `NULL`, ou se faltar memória (lista inalterada).
+- **Memória:** aloca um único nó; a carga é guardada por referência (sem copiar a `t_musica`) e continua pertencendo a quem a criou.
+- **Complexidade:** tempo O(n) no pior caso (percorre até achar a posição; a inserção no início de `lse_inserir_inicio` é O(1) porque não precisa procurar); espaço O(1).
+- **Invariantes:** `inicio` aponta para o primeiro nó (ou `NULL` se vazia); `tamanho` bate com o número de nós.
+- **Testes:** `missoes/M05/test_m05.c` (lista vazia, início, meio, fim, empates estáveis, argumentos inválidos, remoção seguida de reinserção, `int` e registro tipo música).
+
+---
+

@@ -43,3 +43,14 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - **Quando adicionar ponteiro `fim`?** Na M04 `lse_inserir_fim` era O(n). O ponteiro `fim` foi adicionado na M08, quando a fila passou a precisar de inserção rápida no final (ver M08).
 - **Referências compartilhadas:** a biblioteca será dona das músicas; fila e histórico só guardarão ponteiros. Antes de liberar uma música, ela deve ser removida dessas estruturas (regra do README).
 
+## M05 — Inserção ordenada
+- `lse_inserir_ordenado` fica em `lse.c` e usa o mesmo `t_lse_comparador` da busca. Como o comparador é fornecido por quem chama, a mesma lista pode ser ordenada por `id`, título ou duração sem alterar `lse.c`.
+- Ponteiros usados: `ant` (nó anterior), `atual` (primeiro nó maior que o novo) e `novo`. Liga-se `ant -> novo -> atual`. Quatro situações:
+  - lista vazia: `inicio = novo`;
+  - início: `novo->prox = inicio; inicio = novo`;
+  - meio: `ant->prox = novo; novo->prox = atual`;
+  - fim: `atual == NULL`, então `ant->prox = novo; novo->prox = NULL`.
+- Empates: o percurso avança enquanto `comparar(atual, nova) <= 0`, portanto o novo vem depois dos iguais (estável).
+- **Por que inserir no início é O(1) e a inserção ordenada O(n)?** A primeira não precisa procurar a posição; a segunda precisa percorrer a lista até achá-la.
+- **Risco de critérios diferentes:** se duas inserções usarem critérios distintos, a lista deixa de estar ordenada para qualquer um dos dois e a posição achada passa a ser incorreta. Cada lista deve usar um único critério.
+
