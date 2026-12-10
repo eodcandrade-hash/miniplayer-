@@ -6,8 +6,9 @@ APP = $(BUILD)/miniplayer
 all: $(APP)
 $(BUILD):
 	mkdir -p $(BUILD)
-$(APP): src/main.c src/miniplayer.c include/miniplayer.h | $(BUILD)
-	$(CC) $(CFLAGS) src/main.c src/miniplayer.c -o $@
+APP_SRC = src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c
+$(APP): $(APP_SRC) $(wildcard include/*.h) | $(BUILD)
+	$(CC) $(CFLAGS) $(APP_SRC) -o $@
 $(BUILD)/test_musica: tests/test_musica.c src/musica.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@
 $(BUILD)/test_lse: tests/test_lse.c src/lse.c | $(BUILD)
@@ -43,3 +44,27 @@ TESTES_MISSOES := $(patsubst missoes/M%/Makefile.incremental,test_m%,$(ARQUIVOS_
 
 # Executa todos os testes das missoes instaladas.
 test_missoes: $(TESTES_MISSOES)
+
+# -----------------------------------------------------------
+# M11: teste de sistema (menu em varias execucoes) e memoria
+# -----------------------------------------------------------
+.PHONY: test_sistema test_sistema_san
+test_sistema: $(APP)
+	@sh tests/sistema_m11.sh $(APP)
+
+# Mesma verificacao com a aplicacao compilada com AddressSanitizer + UBSan.
+$(BUILD)/miniplayer_san: $(APP_SRC) $(wildcard include/*.h) | $(BUILD)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer $(APP_SRC) -o $@
+test_sistema_san: $(BUILD)/miniplayer_san
+	@ASAN_OPTIONS=detect_leaks=1 sh tests/sistema_m11.sh $(BUILD)/miniplayer_san
+
+# Teste proprio da M11 (casos limite) e versao com sanitizadores.
+M11P_SRC = tests/test_m11_proprio.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c
+.PHONY: test_m11_proprio test_m11_proprio_san
+$(BUILD)/test_m11_proprio: $(M11P_SRC) | $(BUILD)
+	$(CC) $(CFLAGS) $(M11P_SRC) -o $@
+test_m11_proprio: $(BUILD)/test_m11_proprio
+	./$(BUILD)/test_m11_proprio
+test_m11_proprio_san: | $(BUILD)
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -fno-omit-frame-pointer $(M11P_SRC) -o $(BUILD)/test_m11_proprio_san
+	ASAN_OPTIONS=detect_leaks=1 ./$(BUILD)/test_m11_proprio_san

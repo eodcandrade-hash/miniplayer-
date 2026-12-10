@@ -156,3 +156,51 @@ Executados em 05/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 
 
 
+---
+
+## Resultados — M11 (integração e testes finais)
+Executados em 07/12/2026. Ambiente: Linux, GCC 13.3, `-std=c11 -Wall -Wextra -Wpedantic -g`, sem avisos. Asserts ativos (os testes têm `#error` se `NDEBUG` estiver definido).
+
+| ID | Tipo | Comando / cenário | Esperado | Obtido | Status |
+|---|---|---|---|---|---|
+| T64 | regressão (diagnóstico inicial) | `make test`, `make test_missoes` com o kit M11 recém-instalado | passam | M02–M10 e `test_musica/lse/pilha/fila` passaram, sem alterar nenhum teste | passou |
+| T65 | integração | `make test_m11` (teste do professor) | `M11: integracao aprovada` | conforme esperado | passou |
+| T66 | memória | `make test_m11_san` (ASan + UBSan, `detect_leaks=1`) | sem diagnósticos | nenhum diagnóstico | passou |
+| T67 | regressão + memória | `make test_missoes CFLAGS="-Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer" LDFLAGS="-fsanitize=address,undefined"` | M02–M11 passam sem diagnósticos | passaram, saída com código 0 | passou |
+| T68 | integração (próprio) | `make test_m11_proprio`: ids duplicados salvos e carregados | 3 músicas, ordem e duplicata preservadas; busca devolve a 1ª ocorrência | conforme esperado | passou |
+| T69 | integração (próprio) | id 0, duração 0, título e artista de 79 bytes, ida e volta | campos idênticos | conforme esperado | passou |
+| T70 | unitário (próprio) | mesma música enfileirada 3 vezes | cada `player_proximo` consome 1 entrada; depois fila vazia | conforme esperado | passou |
+| T71 | integração (próprio) | `biblioteca_carregar` com linha sem campos, duração `abc` e arquivo inexistente | `NULL` nos três; biblioteca e player antigos intactos | conforme esperado | passou |
+| T72 | integração (próprio) | `biblioteca_salvar` em pasta inexistente | retorna 0; biblioteca intacta | conforme esperado | passou |
+| T73 | integração (próprio) | troca de sessão: carrega, cria novo player, destrói player antigo e só depois a biblioteca antiga | sem erro de memória | ASan sem diagnósticos (`make test_m11_proprio_san`) | passou |
+| T74 | sistema | `make test_sistema`, execução 1: A, B, C; tocar A; enfileirar B, C; próximo, anterior, ver próxima, avançar, anterior, próximo, avançar, ver fila; salvar | B, A, próxima C, B, A, C; avançar falha; fila vazia; arquivo salvo | conforme esperado (7 verificações OK) | passou |
+| T75 | sistema | execução 2 (outro processo): carregar, listar, atual, fila, próximo, anterior, avançar | 3 músicas na mesma ordem e campos; player vazio e todas as navegações recusadas | conforme esperado (9 verificações OK) | passou |
+| T76 | sistema | execução 3: cadastrar música local `-7`, tocar, carregar arquivo com linha inválida e arquivo inexistente | mensagem de erro, `Sessao mantida`, biblioteca e player intactos | conforme esperado (6 verificações OK) | passou |
+| T77 | sistema | execução 4: opção não numérica, opção fora da faixa, ID não numérico, título vazio, título com `;`, duração negativa, ID inexistente, comandos com estruturas vazias | mensagens de erro, sem encerrar | conforme esperado (8 verificações OK) | passou |
+| T78 | sistema | execução 5: fim de entrada no meio de um cadastro | encerra com limpeza e código 0 | conforme esperado | passou |
+| T79 | sistema + memória | `make test_sistema_san` (aplicação compilada com ASan + UBSan) | mesmas verificações, sem diagnósticos | `SISTEMA M11: aprovado`, sem diagnósticos | passou |
+
+### Mutações (os testes novos detectam defeitos?)
+Alteramos temporariamente o código, rodamos e restauramos o original:
+- `main.c` aceitando título vazio ou com `;`: `test_sistema` falhou em 4 verificações.
+- `main.c` destruindo o player antes de validar o arquivo ao carregar: `test_sistema` falhou em "player intacto".
+- `persistencia.c` carregando com `lse_inserir_inicio`: `test_m11_proprio` falhou em "duplicados_e_limites".
+- `player.c` sem retirar a frente da fila em `player_proximo`: `test_m09` e `test_m11_proprio` falharam.
+- `persistencia.c` salvando sem validar antes de abrir com `w`: `test_m10` falhou.
+- Observação: o carregar em ordem inversa **passa** no `test_m10` do professor, porque a lista dele (1, 2, 1) é um palíndromo; quem detecta é o nosso `test_m11_proprio`.
+
+### Defeitos e correções (M11)
+- Defeito encontrado na revisão: o menu recusava IDs negativos, mas o formato M10 os aceita; uma música assim, vinda de arquivo, não poderia ser localizada. Correção: o menu aceita qualquer `int` como ID, e o teste de sistema usa `-7`.
+- Reescrita para facilitar o estudo: M09, M10 e M11 foram refeitas com funções menores (persistência de 258 para 174 linhas) e rodamos tudo de novo: `make test_missoes`, sanitizadores e as mutações acima.
+- O alvo `make` da aplicação só ligava `main.c` e `miniplayer.c`; passou a ligar todos os módulos.
+- Nenhum teste anterior foi alterado, nenhum `assert` foi desabilitado.
+
+### Limitações e pendências (M11)
+- Falha de alocação e falha de escrita tardia continuam **não simuladas** nos testes.
+- Título e artista não podem conter `;` (o menu recusa).
+- O contexto do callback de `biblioteca_salvar` é global: não é reentrante.
+- IDs repetidos só aparecem se vierem de arquivo editado; o menu não os cria. A busca sempre devolve a primeira ocorrência e "Listar" mostra a posição `[n]` de cada uma.
+- Exclusão de música não foi oferecida na aplicação (opcional no enunciado), por isso nenhuma referência do player pode ficar pendente.
+- O teste do professor verifica o cenário pelas APIs, não pelo menu; o menu é coberto por `tests/sistema_m11.sh`, que confere o texto impresso (se uma mensagem mudar, o teste precisa mudar).
+- Os alvos `test_m11` e `test_m11_san` usam o mesmo arquivo temporário e não devem rodar em paralelo.
+- Commit e ensaio da M12: a fazer pela dupla.

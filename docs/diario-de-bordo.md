@@ -93,3 +93,11 @@
 - Próxima ação: revisar a documentação e fazer o commit da M10.
 
 
+## Missão M11 — 07/12
+- Integrantes e papéis: Ester codifica, Gabriel revisa.
+- Objetivo: consolidar. Integrar biblioteca, player e persistência em uma aplicação executável com menu, sem criar novos TADs, e produzir evidências para a M12.
+- O que implementamos: `src/main.c` com o menu textual (cadastrar, listar, localizar por ID, tocar, enfileirar, atual, ver próxima, próximo, anterior, avançar, salvar, carregar); `src/miniplayer.c` só mostra o banner; `Makefile` liga todos os módulos na aplicação e ganhou `test_sistema`, `test_sistema_san`, `test_m11_proprio` e `test_m11_proprio_san`; `tests/sistema_m11.sh` (teste de sistema com várias execuções); `tests/test_m11_proprio.c` (casos limite).
+- Decisão técnica e justificativa: (1) duas variáveis do `main.c` (`biblioteca` e `player`) guardam a sessão; sem struct nova e sem TAD. (2) Carregar prepara a nova biblioteca e o novo player vazio antes de descartar os antigos; em falha a sessão fica intacta; depois destrói o player e só então a biblioteca. (3) Toda entrada passa por `fgets` + `strtol` com validação completa; linha longa é descartada e EOF encerra com limpeza. (4) O menu recusa IDs repetidos no cadastro; se houver repetidos vindos de arquivo, a busca devolve a primeira ocorrência e a listagem mostra a posição. (5) Não oferecemos exclusão, assim o player nunca fica com referência pendente.
+- Problema encontrado e solução: na revisão (Gabriel), o menu rejeitava IDs negativos, que o formato M10 aceita. Passamos a aceitar qualquer `int`. Também percebemos que o alvo da aplicação não ligava os módulos novos. Por fim, reescrevemos M09, M10 e M11 com funções pequenas e comentários simples, para a dupla conseguir explicar cada linha; os mesmos testes (inclusive os do professor) continuam passando.
+- Evidências de testes: `make test`, `make test_missoes`, `make test_m11` e `make test_m11_san` passaram; regressão M02–M11 também com ASan/UBSan; `make test_sistema` (cinco execuções) e `make test_sistema_san` passaram; quatro mutações propositais foram detectadas. Detalhes em `docs/relatorio-testes.md` (T64 a T79).
+- Próxima ação: commit, ensaio da demonstração e M12 (09/12): arquitetura, reprodução, persistência e testes; cada integrante explica uma decisão técnica.

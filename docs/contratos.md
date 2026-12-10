@@ -288,3 +288,16 @@ Acrescentado **apenas** à representação privada: `struct lse { t_elem *inicio
 
 
 
+## M11 — Aplicação (`src/main.c`)
+A M11 não acrescenta funções públicas nem altera contratos M01–M10. As funções do `main.c` são `static` (privadas); os contratos relevantes são os do comportamento do menu.
+
+### Contratos do menu
+- **Entrada:** cada pergunta lê uma linha. Número inválido, fora da faixa, vazio ou linha longa demais → mensagem de erro, nada é alterado, o menu volta. EOF encerra o programa normalmente (código 0), destruindo player e biblioteca.
+- **Cadastrar:** ID `int` (qualquer valor de `int`, inclusive negativo) que ainda não exista; título e artista de 1 a 79 caracteres, sem `;`; duração `int >= 0`. Sucesso: a música é criada com `musica_criar` e entra no fim da biblioteca. Se a inserção falhar, a música é destruída (ainda é de quem criou).
+- **Localizar / tocar / enfileirar:** por ID, com `lse_buscar`; ID inexistente → "Musica nao encontrada." sem alterar o player. Com IDs repetidos, usa a primeira ocorrência.
+- **Atual / ver próxima / próximo / anterior / avançar:** só chamam `player_*`; com estruturas vazias mostram mensagem e não alteram nada.
+- **Salvar:** `biblioteca_salvar` no caminho informado (Enter = `data/biblioteca.txt`); falha mostra erro e não altera a sessão. O arquivo `data/` precisa existir.
+- **Carregar:** troca atômica da sessão. Pré-condição de sucesso: o arquivo é válido e há memória para o novo player. Pós-condição: biblioteca nova, player novo e **vazio** (fila e histórico não são persistidos). Em qualquer falha, a biblioteca e o player atuais ficam como estavam.
+- **Propriedade de memória:** biblioteca é dona das músicas; player só referencia; destruição sempre na ordem player → biblioteca. A aplicação não oferece exclusão de música.
+- **Invariante da sessão:** toda referência guardada no player aponta para uma música que está na biblioteca atual.
+- **Limitação:** a reprodução é simulada (só imprime texto).

@@ -18,7 +18,7 @@ Projeto integrador progressivo, em duplas, em C. Reprodução **simulada**.
 ## Como documentar
 Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` e `docs/relatorio-testes.md` a cada missão. Ver `GUIA_ESTUDANTE.md`.
 
-## Estado atual (após a M10)
+## Estado atual (após a M11)
 | Missão | Conteúdo | Situação |
 |---|---|---|
 | M01 | `musica_criar` / `musica_destruir` | concluída |
@@ -31,11 +31,12 @@ Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` 
 | M08 | TAD fila (`fila_*`) e ponteiro `fim` na lista | concluída |
 | M09 | fila de reprodução no player (`player_enfileirar`, `player_proxima`, `player_proximo`) | concluída |
 | M10 | persistência da biblioteca (`biblioteca_salvar`, `biblioteca_carregar`) | concluída |
+| M11 | aplicação com menu, integração e testes finais | concluída (falta o commit) |
 
 ## Como executar o que existe hoje
 ```bash
 make                       # compila o miniplayer
-make test_missoes          # testes das missões M02 a M10
+make test_missoes          # testes das missões M02 a M11
 make build/test_musica && ./build/test_musica   # M01
 make build/test_lse && ./build/test_lse
 ```
@@ -51,6 +52,24 @@ O formato do arquivo é uma música por linha: `id;titulo;artista;duracao`.
 
 Os testes de cada missão ficam em `missoes/Mxx/` e são incluídos pelo `Makefile` com `-include $(wildcard missoes/M*/Makefile.incremental)`.
 
+## Aplicação (M11)
+```bash
+make && ./build/miniplayer     # menu textual (0 = sair)
+```
+Opções: 1 cadastrar, 2 listar, 3 localizar por ID, 4 tocar, 5 enfileirar, 6 atual, 7 ver próxima da fila, 8 próximo, 9 anterior, 10 avançar, 11 salvar, 12 carregar. Ao salvar/carregar, Enter usa `data/biblioteca.txt`. Carregar troca biblioteca e player (o player volta vazio); se o arquivo for inválido, a sessão fica como estava.
+
+### Testes da M11
+```bash
+make test                  # kit: música, lista, pilha, fila
+make test_missoes          # M02 a M11 (inclui o teste do professor)
+make test_m11              # integração do professor
+make test_m11_san          # idem com AddressSanitizer + UBSan
+make test_m11_proprio      # nosso teste de casos limite (make test_m11_proprio_san com sanitizadores)
+make test_sistema          # menu em 5 execuções (duas execuções, arquivo inválido, entradas inválidas)
+make test_sistema_san      # idem, aplicação com sanitizadores
+```
+Evidências, defeitos e limitações: `docs/relatorio-testes.md` (T64 a T79).
+
 ## Decisões da dupla
 - Tipos públicos da lista: `t_lse_comparador` (ordem `(carga, chave)`) e `t_lse_visitar`.
 - `lse_tamanho(NULL)` devolve 0; `lse_primeiro(NULL)` devolve `NULL`.
@@ -62,3 +81,4 @@ Os testes de cada missão ficam em `missoes/Mxx/` e são incluídos pelo `Makefi
 - O player agora tem uma fila de reprodução; `próximo` consome a fila e `anterior`/`avançar` só usam as pilhas.
 - Só a biblioteca é persistida (fila, histórico e música atual não). O arquivo grava valores, nunca ponteiros.
 - `missoes/M07/Makefile.incremental`: acrescentado `src/fila.c` às dependências, pois o player passou a usar a fila.
+- M11: menu em `src/main.c`, sem novos TADs; o `Makefile` principal liga todos os módulos na aplicação. IDs duplicados: o cadastro os recusa e a busca devolve a primeira ocorrência. Exclusão de música não é oferecida (evita referências pendentes). O destino do arquivo é `data/` (a pasta precisa existir).

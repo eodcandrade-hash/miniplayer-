@@ -102,3 +102,16 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - Complexidade: salvar O(n), carregar O(n), destruir a lista parcial O(n); memória auxiliar O(1) além da lista carregada.
 
 
+## M11 — Aplicação integrada
+- Camadas (de cima para baixo): **aplicação** (`main.c`, menu) → **biblioteca** (`t_lse` de `t_musica`) e **player** (`atual` + pilhas + fila) → `persistencia` → `lse`/`pilha`/`fila`/`musica`. Nenhum TAD novo foi criado.
+- Diagrama:
+  `main.c (menu) ── duas variáveis: biblioteca e player`
+  `biblioteca (dona das músicas) <── referências ── player (atual, histórico, avanço, fila)`
+  `biblioteca <──> biblioteca.txt  (persistencia: salvar / carregar)`
+- **O que é persistido:** só a biblioteca. Fila, histórico, avanço e música atual não são gravados; depois de carregar, o player é novo e vazio.
+- **Propriedade e ordem de destruição:** o player só guarda referências, então é sempre destruído **antes** da biblioteca (ao carregar e ao sair).
+- **Carregar (troca de sessão):** 1) `biblioteca_carregar`; 2) `player_criar`; 3) se qualquer um falhar, nada muda; 4) `player_destruir` do antigo; 5) `lse_destruir` da biblioteca antiga; 6) as variáveis `biblioteca` e `player` passam a apontar para os novos.
+- **Localizar por chave e IDs duplicados:** a busca (`lse_buscar` com comparador de ID) devolve a **primeira** ocorrência na ordem da biblioteca. O cadastro pelo menu recusa ID já existente; duplicatas só entram por arquivo editado. "Listar" mostra `[posição]` para distinguir cópias.
+- **Exclusão:** não oferecida. Evita referências pendentes no player, já que a biblioteca é dona das músicas.
+- **Entrada do usuário:** sempre `fgets` + `strtol` (consumo total, faixa); linha maior que o buffer é descartada; EOF no meio de qualquer pergunta encerra o programa liberando tudo.
+- Cenário integrado (confere com `test_m11.c` e com o teste de sistema): reproduzir A; enfileirar B, C; próximo → B; anterior → A; próxima continua C; avançar → B; anterior → A; próximo → C; avançar falha; fila vazia.
