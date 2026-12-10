@@ -10,8 +10,10 @@ $(APP): src/main.c src/miniplayer.c include/miniplayer.h | $(BUILD)
 	$(CC) $(CFLAGS) src/main.c src/miniplayer.c -o $@
 $(BUILD)/test_musica: tests/test_musica.c src/musica.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@
-test: $(BUILD)/test_musica
-	@set -e; for t in $(BUILD)/test_musica; do echo "== $$t =="; ./$$t; done
+$(BUILD)/test_lse: tests/test_lse.c src/lse.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@
+test: $(BUILD)/test_musica $(BUILD)/test_lse
+	@set -e; for t in $(BUILD)/test_musica $(BUILD)/test_lse; do echo "== $$t =="; ./$$t; done
 clean:
 	rm -rf $(BUILD)
 

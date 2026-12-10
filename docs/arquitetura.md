@@ -33,3 +33,13 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - Função auxiliar privada `static criar_elem_lse` centraliza a alocação de nós; é usada por todas as inserções.
 - Diagrama (inserção no início): `inicio → [c] → [b] → [a] → NULL`.
 
+## M04 — Lista: fim, busca e remoção
+- Comparação por callback `t_lse_comparador(carga, chave)`: `lse.c` nunca menciona `t_musica`; a aplicação compara por `id`.
+- **Remoção:** percorre mantendo `ant` (anterior) e `cam` (atual). No primeiro nó, atualiza `inicio`; nos demais, `ant->prox = cam->prox`. Libera só o nó e devolve a carga.
+- Desenhos dos ponteiros que mudam:
+  - lista vazia: nada a remover (`inicio == NULL`);
+  - um nó `inicio → [x] → NULL`: `inicio = NULL`, `tamanho = 0`;
+  - três nós `[a]→[b]→[c]`: remover `a` muda `inicio`; remover `b` muda `a->prox`; remover `c` muda `b->prox` para `NULL`.
+- **Quando adicionar ponteiro `fim`?** Na M04 `lse_inserir_fim` era O(n). O ponteiro `fim` foi adicionado na M08, quando a fila passou a precisar de inserção rápida no final (ver M08).
+- **Referências compartilhadas:** a biblioteca será dona das músicas; fila e histórico só guardarão ponteiros. Antes de liberar uma música, ela deve ser removida dessas estruturas (regra do README).
+

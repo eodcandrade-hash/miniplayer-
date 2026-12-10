@@ -90,3 +90,45 @@ Para **cada função**, preencher:
 
 ---
 
+## M04 — Inserção no fim, busca e remoção
+
+**Tipo do comparador:** `typedef int (*t_lse_comparador)(const void *carga, const void *chave);` — retorna `0` quando a carga corresponde à chave. A ordem dos argumentos é **(carga, chave)**, como nos testes do professor. O comparador não pode alterar carga nem chave. A lista nunca conhece `t_musica`: quem chama fornece o comparador (por exemplo, por `id`).
+
+**Ambiguidade da carga `NULL`:** `lse_buscar`, `lse_remover` e `lse_remover_inicio` devolvem `NULL` para "não encontrado" e também seriam `NULL` para uma carga `NULL` armazenada. Por isso, **nos cenários de busca/remoção não se devem inserir cargas `NULL`**. Uma API futura poderia resolver isso devolvendo o código de sucesso/falha pelo retorno e a carga por um parâmetro de saída (`int lse_remover(lista, chave, cmp, void **saida)`), ou fornecendo `lse_contem`/índice.
+
+### `int lse_inserir_fim(t_lse *lista, void *carga)`
+- **Pré-condições:** `lista` válida.
+- **Pós-condições:** novo nó é o último; a ordem dos demais é preservada; `tamanho` aumenta em 1.
+- **Retorno:** `1` no sucesso; `0` se `lista == NULL` ou faltar memória (lista inalterada).
+- **Memória:** aloca um nó; a carga continua sendo de quem a inseriu.
+- **Custo:** O(n) na M04 (percorria a cadeia). **Atualizado na M08:** O(1), pois usa o ponteiro `fim` (ver M08).
+- **Testes:** `test_m04.c` (`teste_inserir_fim_e_buscar`, `teste_remover_*`).
+
+### `void *lse_buscar(const t_lse *lista, const void *chave, t_lse_comparador comparar)`
+- **Pré-condições:** `comparar` não nulo.
+- **Pós-condições:** a lista **não** é modificada.
+- **Retorno:** a **primeira** carga com `comparar(carga, chave) == 0`; `NULL` se não houver, ou se `lista`/`comparar` forem `NULL`.
+- **Memória:** não aloca nem libera; a carga devolvida continua na lista.
+- **Custo:** O(n).
+- **Testes:** `test_m04.c` (primeiro, intermediário, último, inexistente, lista vazia, `NULL`, `int` e registro tipo música).
+
+### `void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar)`
+- **Pré-condições:** `comparar` não nulo.
+- **Pós-condições:** remove **somente o primeiro** nó correspondente; religa o anterior ao seguinte (ou atualiza `inicio` se for o primeiro nó); `tamanho` diminui em 1. Se não encontrar, a lista fica intacta.
+- **Retorno:** a carga removida; `NULL` se não encontrada ou se `lista`/`comparar` forem `NULL`.
+- **Memória:** libera **apenas o nó**; **a carga é devolvida e quem a recebe decide se a libera** (por exemplo, `musica_destruir`).
+- **Custo:** O(n).
+- **Invariantes:** ao esvaziar a lista, `inicio == NULL` e `tamanho == 0`.
+- **Testes:** `test_m04.c` (início, meio, fim, único elemento, chave inexistente, chave duplicada, reinserção).
+
+### `void *lse_remover_inicio(t_lse *lista)`
+- **Pré-condições:** nenhuma.
+- **Pós-condições:** remove o primeiro nó, atualiza `inicio` e diminui `tamanho`.
+- **Retorno:** a carga do nó removido; `NULL` se a lista for `NULL` ou estiver vazia.
+- **Memória:** libera só o nó; a carga é devolvida a quem chamou. **Custo:** O(1).
+- **Testes:** `test_m04.c` (`teste_remover_inicio`, `teste_argumentos_invalidos`), `tests/test_lse.c`.
+
+---
+
+---
+

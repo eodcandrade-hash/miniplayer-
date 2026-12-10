@@ -28,3 +28,12 @@
 - Evidências de testes: `M03: todos os testes passaram.`; sem erros de memória com AddressSanitizer/LeakSanitizer.
 - Próxima ação: inserir no fim, buscar e remover (M04).
 
+## Missão M04 — 18/11
+- Integrantes e papéis: Gabriel codifica, Ester revisa.
+- Objetivo: `lse_inserir_fim`, `lse_buscar`, `lse_remover`, `lse_remover_inicio` e testes de regressão M03 + M04.
+- O que implementamos: as quatro operações e as lacunas do `test_m04.c`: inserção no fim, busca (primeiro/meio/último/ausente), remoção (início, meio, fim, único, inexistente), chaves duplicadas e reinserção.
+- Decisão técnica e justificativa: a ordem dos argumentos do comparador é `(carga, chave)`, como no teste do professor (antes estava invertida em `lse_buscar`). `lse_remover` mantém `ant` e `cam`; só o nó é liberado e a carga é devolvida a quem chamou. Sem ponteiro `fim` (O(n)), como pede a M04. Cargas `NULL` não são usadas em busca/remoção: devolver `NULL` também significa "não encontrado".
+- Problema encontrado e solução: (1) `lse_buscar` retornava `NULL` dentro do `while` (só olhava o 1º nó). (2) `lse_remover` não atualizava `ant` (quebrava a remoção no meio) e não decrementava `tamanho`. (3) `lse_remover_inicio` tinha `assert(lista==NULL)` invertido e `tamanho-1;` sem efeito. (4) `test_m04.c` usava `t_musica` (tipo inexistente nesse arquivo) onde o tipo local se chama `musica_t`; corrigimos o nome do tipo, sem tocar em nenhuma asserção.
+- Evidências de testes: `M04: todos os testes passaram.`; `M02`, `M03` também passam (sem regressões); sanitizers sem erros. Mutações propositais (remover `tamanho--`, remover a atualização de `ant`) são detectadas pelo teste M04.
+- Próxima ação: M05, inserção ordenada e ampliação dos testes.
+

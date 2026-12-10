@@ -103,3 +103,83 @@ void lse_percorrer(const t_lse *lista, t_lse_visitar visitar) {
         visitar(cam->carga);
     }
 }
+
+/* M04: insercao no fim, busca e remocao  */
+
+/* Insere no fim da lista. Retorna 1 no sucesso; 0 se lista == NULL ou faltar
+ * memoria (lista inalterada).
+ * Custo: O(n) - percorre a lista ate o ultimo no. */
+int lse_inserir_fim(t_lse *lista, void *carga) {
+    if (lista == NULL) {
+        return 0;
+    }
+    t_elem *novo = criar_elem_lse(carga);
+    if (novo == NULL) {
+        return 0;
+    }
+    if (lista->inicio == NULL) {
+        lista->inicio = novo; /* lista vazia: o novo no e o primeiro */
+    } else {
+        t_elem *ultimo = lista->inicio;
+        while (ultimo->prox != NULL) {
+            ultimo = ultimo->prox;
+        }
+        ultimo->prox = novo; /* liga o novo no depois do ultimo */
+    }
+    lista->tamanho++;
+    return 1;
+}
+
+/* Remove o primeiro no e devolve sua carga; libera so o no.
+ * NULL se a lista for NULL ou estiver vazia. */
+void *lse_remover_inicio(t_lse *lista) {
+    if (lista == NULL || lista->inicio == NULL) {
+        return NULL;
+    }
+    t_elem *prim = lista->inicio;
+    void *carga = prim->carga;
+    lista->inicio = prim->prox;
+    free(prim);
+    lista->tamanho--;
+    return carga;
+}
+
+/* Primeira carga com comparar(carga, chave) == 0, ou NULL se nao achar
+ * ou se lista/comparar for NULL. Nao modifica a lista. */
+void *lse_buscar(const t_lse *lista, const void *chave, t_lse_comparador comparar) {
+    if (lista == NULL || comparar == NULL) {
+        return NULL;
+    }
+    for (t_elem *cam = lista->inicio; cam != NULL; cam = cam->prox) {
+        if (comparar(cam->carga, chave) == 0) {
+            return cam->carga;
+        }
+    }
+    return NULL;
+}
+
+/* Remove so o primeiro no correspondente, religa a cadeia, decrementa tamanho,
+ * libera apenas o no e devolve a carga. NULL se nao achar ou argumento invalido. */
+void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar) {
+    if (lista == NULL || comparar == NULL) {
+        return NULL;
+    }
+    t_elem *ant = NULL;
+    t_elem *cam = lista->inicio;
+    while (cam != NULL && comparar(cam->carga, chave) != 0) {
+        ant = cam;
+        cam = cam->prox;
+    }
+    if (cam == NULL) {
+        return NULL;
+    }
+    if (ant == NULL) {
+        lista->inicio = cam->prox; /* removendo o primeiro no */
+    } else {
+        ant->prox = cam->prox;
+    }
+    void *carga = cam->carga;
+    free(cam);
+    lista->tamanho--;
+    return carga;
+}

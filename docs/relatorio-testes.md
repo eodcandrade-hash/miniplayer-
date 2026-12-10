@@ -31,4 +31,33 @@ Executados em 20/11/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T09 | M03 | lse_inserir_inicio | carga `int`, registro tipo música e carga `NULL` | lista genérica; carga `NULL` aceita | conforme esperado | passou |
 | T10 | M03 | lse_inserir_inicio | `lista == NULL` | retorna 0, sem acesso inválido | retornou 0 | passou |
 | T11 | M03 | lse_destruir | 3 cargas no heap + callback; lista vazia; `NULL` | callback chamado 3 vezes; 0 vezes nos demais | 3 / 0 / 0 | passou |
+| T12 | M04 | lse_inserir_fim | lista vazia, depois mais 2 elementos | ordem a, b, c preservada; tamanho 3 | conforme esperado | passou |
+| T13 | M04 | lse_buscar | primeiro, intermediário, último, inexistente | carga correspondente / `NULL`; lista inalterada | conforme esperado | passou |
+| T14 | M04 | lse_remover | início, meio, fim e único elemento | devolve a carga; religa; tamanho correto | conforme esperado | passou |
+| T15 | M04 | lse_remover | chave inexistente (lista cheia e vazia) | `NULL`; lista intacta | conforme esperado | passou |
+| T16 | M04 | lse_remover | chave duplicada (5, 5, 8) | remove só a primeira ocorrência | remove `a`; `b` permanece | passou |
+| T17 | M04 | lse_remover_inicio | lista vazia, com 3 e com 1 elemento | `NULL` / carga do início / lista vazia | conforme esperado | passou |
+| T18 | M04 | remoção + reinserção | esvaziar e inserir de novo | lista volta a funcionar | conforme esperado | passou |
+| T19 | M04 | genérico (registro com `id`) | buscar e remover por `id` | comparação por callback, sem `t_musica` em `lse.c` | conforme esperado | passou |
+| T20 | M04 | argumentos inválidos | lista `NULL`, callback `NULL`, lista vazia | `0` / `NULL` sem acesso inválido | conforme esperado | passou |
+
+### Estado antes das implementações (registro)
+- M01: `test_musica` falhava com `Assertion 'm != NULL' failed` (o stub devolvia `NULL`).
+- M02–M04: `src/lse.c` não compilava (28 erros no teste M02: stubs misturados ao código novo, chaves faltando, `t_comparador` indefinido em `lse.h`) e `lse_percorrer` não estava declarada.
+
+### Casos-limite
+- Estrutura vazia: T06, T08, T11, T15, T17, T20.
+- Estrutura com um elemento: T07, T14, T17.
+- Chave inexistente: T13, T15.
+- Falha de alocação: não simulada nos testes automatizados. Estratégia possível: um `malloc` "falso" (com `-Wl,--wrap=malloc` ou macro no teste) que falhe na n-ésima chamada, verificando que as funções retornam `0`/`NULL` e deixam a lista inalterada. Fica como melhoria.
+
+### Memória
+- Comandos:
+  - `make test_missoes` (M02, M03, M04);
+  - `make build/test_musica && ./build/test_musica`;
+  - `make build/test_lse && ./build/test_lse`;
+  - com sanitizers: `gcc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined -Iinclude <teste.c> <fonte.c>`.
+- Ferramentas: AddressSanitizer, UndefinedBehaviorSanitizer e LeakSanitizer (todos os testes M01–M04, sem erros nem vazamentos).
+- Problemas corrigidos: `lse_buscar` olhava só o primeiro nó; `lse_remover` não atualizava `ant` nem `tamanho`; `lse_remover_inicio` com `assert` invertido; `t_musica` indefinido em `test_m04.c` (tipo local é `musica_t`).
+- Os testes detectam defeitos: removendo propositalmente `tamanho--` de `lse_remover`, ou a atualização de `ant`, ou `tamanho++` de `lse_inserir_fim`, `test_m04` falha.
 
