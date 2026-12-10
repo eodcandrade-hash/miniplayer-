@@ -18,7 +18,7 @@ Projeto integrador progressivo, em duplas, em C. Reprodução **simulada**.
 ## Como documentar
 Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` e `docs/relatorio-testes.md` a cada missão. Ver `GUIA_ESTUDANTE.md`.
 
-## Estado atual (após a M09)
+## Estado atual (após a M10)
 | Missão | Conteúdo | Situação |
 |---|---|---|
 | M01 | `musica_criar` / `musica_destruir` | concluída |
@@ -30,14 +30,23 @@ Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` 
 | M07 | histórico e navegação (`player_*`) | concluída |
 | M08 | TAD fila (`fila_*`) e ponteiro `fim` na lista | concluída |
 | M09 | fila de reprodução no player (`player_enfileirar`, `player_proxima`, `player_proximo`) | concluída |
+| M10 | persistência da biblioteca (`biblioteca_salvar`, `biblioteca_carregar`) | concluída |
 
 ## Como executar o que existe hoje
 ```bash
 make                       # compila o miniplayer
-make test_missoes          # testes das missões M02 a M09
+make test_missoes          # testes das missões M02 a M10
 make build/test_musica && ./build/test_musica   # M01
 make build/test_lse && ./build/test_lse
 ```
+### Demonstração (M09 e M10: duas execuções)
+```bash
+make demo
+./build/demo salvar   data/biblioteca.txt   # cria 3 músicas e grava no arquivo
+./build/demo carregar data/biblioteca.txt   # em outra execução, recupera a biblioteca do arquivo
+```
+O formato do arquivo é uma música por linha: `id;titulo;artista;duracao`.
+
 `make test` roda os testes do kit (música, lista, pilha e fila).
 
 Os testes de cada missão ficam em `missoes/Mxx/` e são incluídos pelo `Makefile` com `-include $(wildcard missoes/M*/Makefile.incremental)`.
@@ -51,4 +60,5 @@ Os testes de cada missão ficam em `missoes/Mxx/` e são incluídos pelo `Makefi
 - O player guarda referências e nunca libera músicas.
 - `test_m04.c`: corrigido `t_musica` para `musica_t` (tipo local do arquivo), sem alterar nenhuma asserção.
 - O player agora tem uma fila de reprodução; `próximo` consome a fila e `anterior`/`avançar` só usam as pilhas.
+- Só a biblioteca é persistida (fila, histórico e música atual não). O arquivo grava valores, nunca ponteiros.
 - `missoes/M07/Makefile.incremental`: acrescentado `src/fila.c` às dependências, pois o player passou a usar a fila.

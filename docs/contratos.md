@@ -249,3 +249,42 @@ Acrescentado **apenas** à representação privada: `struct lse { t_elem *inicio
 
 ---
 
+## M10 — Persistência da biblioteca (`include/persistencia.h`, `src/persistencia.c`)
+
+**Escopo:** só a biblioteca (lista de músicas) é gravada. Fila, histórico e música atual **não** são persistidos. Nunca se gravam ponteiros, nós ou `structs` em binário. A LSE continua genérica: só `persistencia.c` conhece `t_musica`.
+
+**Formato textual:** uma música por linha, na ordem da lista, quatro campos separados por `;`:
+```text
+1;Aquarela;Toquinho;240
+2;Asa Branca;Luiz Gonzaga;180
+```
+- `id`: inteiro decimal no intervalo de `int` (pode ser negativo); `duracao`: inteiro decimal não negativo, em segundos. Sinal `+` ou `-` opcional, sem espaços.
+- `titulo` e `artista`: de 1 a 79 bytes, sem `;`, CR, LF ou NUL.
+- Sem cabeçalho. Arquivo de zero bytes representa biblioteca vazia. Ordem e duplicatas preservadas. Não há exigência de IDs únicos.
+- Ao ler, aceita LF, CRLF e última linha sem quebra. Rejeita linha vazia, campos a mais ou a menos, número inválido ou fora do intervalo, texto vazio ou maior que 79 bytes (**não trunca**), byte NUL e linha com mais de 255 bytes.
+
+### `int biblioteca_salvar(const t_lse *biblioteca, const char *caminho)`
+- **Pré-condições:** `biblioteca` e `caminho` não nulos; `caminho` não vazio; a lista só contém referências válidas a músicas (sem cargas `NULL`).
+- **Pós-condições:** o arquivo contém uma linha por música, na ordem da lista. A biblioteca e as músicas **não são modificadas**.
+- **Retorno:** `1` se todas as escritas e o `fclose` tiverem sucesso; `0` em argumento inválido, registro inválido (texto vazio, com `;`, CR ou LF, com mais de 79 bytes, ou duração negativa) ou erro de abertura, escrita ou fechamento.
+- **Ordem das operações:** 1) **valida todos os registros antes** de abrir com `"w"`, por um percurso de validação; assim um registro inválido **não trunca** um arquivo existente; 2) abre; 3) percorre gravando com `fprintf`; 4) confere o erro de escrita (`fprintf`, `ferror`) e o retorno de `fclose`.
+- **Contexto do callback:** `lse_percorrer` só entrega a carga, então o `FILE *` e o indicador de erro ficam em uma variável privada do módulo, reinicializada a cada chamada. A solução é **sequencial, não reentrante e não thread-safe**.
+- **Limite:** um erro de E/S durante a gravação pode deixar o arquivo incompleto (a substituição atômica por arquivo temporário seria uma extensão).
+- **Memória:** não aloca. **Custo:** O(n) tempo; O(1) memória auxiliar.
+- **Testes:** `missoes/M10/test_m10.c`.
+
+### `t_lse *biblioteca_carregar(const char *caminho)`
+- **Pré-condições:** `caminho` não nulo e não vazio.
+- **Pós-condições:** devolve uma **nova** lista com as músicas do arquivo, na mesma ordem; a lista é **proprietária das músicas** (liberar com `lse_destruir(lista, musica_destruir)`).
+- **Retorno:** a lista (vazia, se o arquivo tiver zero bytes) ou `NULL` em qualquer erro: argumento inválido, arquivo inexistente, linha inválida, erro de leitura ou de `fclose`, falta de memória.
+- **Como lê:** caractere a caractere (`fgetc`) com limite de 255 bytes por linha; assim detecta linha longa e NUL embutido. Separa os quatro campos sem perder campos vazios. Valida números com `strtol` (sinal opcional e dígitos, sem espaços, consumo total, `errno`, intervalo de `int`) e valida os textos **antes** de chamar `musica_criar`. Insere com `lse_inserir_fim`.
+- **Limpeza em erro:** fecha o arquivo e destrói a lista parcial com `musica_destruir`; se a inserção falhar, destrói a música que ainda não entrou na lista. Nenhum vazamento em arquivo inválido.
+- **Memória:** aloca a lista e uma música por linha; **quem recebe é dono**. **Custo:** O(n) tempo (inserção no fim é O(1) desde a M08); O(1) de memória auxiliar além da lista.
+- **Testes:** `missoes/M10/test_m10.c`.
+
+### Integração e propriedade (aplicação `src/main.c`, opção Carregar)
+- **Biblioteca possui as músicas; o player só as referencia.** Por isso, ao trocar de biblioteca: carrega a nova **antes** de descartar a antiga; cria o novo player; se qualquer passo falhar, o estado antigo é mantido. Só então destrói o **player antigo antes da biblioteca antiga**.
+- Ao sair: salva a biblioteca (tratando o erro) e destrói o player **antes** da biblioteca.
+
+
+

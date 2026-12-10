@@ -126,4 +126,33 @@ Executados em 05/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T49 | M09 | instâncias independentes | dois players, filas diferentes | destruir um não afeta o outro | conforme esperado | passou |
 | T50 | M09 | referências emprestadas | `player_destruir` | músicas continuam válidas (ids intactos) | conforme esperado | passou |
 | T51 | M09 | regressão M07 e M08 | `make test_m07`, `make test_m08` | continuam passando | passaram | passou |
+| T52 | M10 | salvar/carregar | lista vazia | arquivo de 0 bytes; carrega lista vazia | conforme esperado | passou |
+| T53 | M10 | ida e volta | 3 músicas, com duplicata | mesma ordem e campos; 1ª linha `1;Aquarela;Toquinho;240` | conforme esperado | passou |
+| T54 | M10 | formato de linha | CRLF e última linha sem quebra | aceitos | conforme esperado | passou |
+| T55 | M10 | carregar inválido | duração negativa, id não numérico, título vazio, campo extra, campo faltando, número enorme, linha vazia, `1x` | retorna `NULL` | `NULL` nos 9 casos | passou |
+| T56 | M10 | linha longa e NUL | campo de 300 bytes; `A\0X` no meio | `NULL` | conforme esperado | passou |
+| T57 | M10 | salvar inválido | título com `;`; argumentos `NULL` | retorna 0 e **preserva** o arquivo antigo | arquivo "preservar" intacto | passou |
+| T58 | M10 | arquivo inexistente | carregar caminho removido | `NULL` | conforme esperado | passou |
+| T59 | M10 | limites (teste próprio) | id negativo, duração 0, título de 79 bytes; salvar o que foi carregado | ida e volta exata; arquivo idêntico | conforme esperado | passou |
+| T60 | M10 | limites (teste próprio) | `+1;A;B;+5`; ` 5`; CR solto; CR final sem LF; 2147483648; título de 80 bytes | `+` aceito; os demais rejeitados | conforme esperado | passou |
+| T61 | M10 | salvar inválido (teste próprio) | duração negativa; título com CR; caminho vazio; pasta inexistente | retorna 0; arquivo antigo preservado | conforme esperado | passou |
+| T62 | M10 | duas execuções (demo) | `demo salvar` e depois `demo carregar` | a mesma biblioteca é recuperada | 3 músicas, mesma ordem | passou |
+| T63 | M10 | arquivo inexistente (demo) | `demo carregar` de arquivo inexistente | falha sem travar | mensagem `Erro ao carregar`, código 1 | passou |
+
+### Antes e depois (M09 e M10)
+- M09: `test_m09` não compilava (`player_enfileirar`, `player_proxima` e `player_proximo` não existiam). Depois da implementação, `make test_m07` deixou de linkar até incluirmos `src/fila.c` no seu Makefile incremental.
+- M10: `test_m10` não compilava (`persistencia.h` inexistente). Depois: passa.
+
+### Casos-limite (M09 e M10)
+- Estrutura vazia: T44, T52, T58.
+- Estrutura com um elemento: T47, T59.
+- Elemento inexistente: T44, T58.
+- Falha de alocação ou de escrita tardia: **não é simulada** nos testes. Em `player_proximo`, a ordem (consultar, reproduzir, só então retirar) mantém fila e pilhas intactas se algo falhar. Em `biblioteca_carregar`, todos os caminhos de erro passam pelo mesmo ponto de limpeza (`fclose` + `lse_destruir(lista, musica_destruir)`), e uma música não inserida é destruída. Em `biblioteca_salvar`, validar antes de abrir protege o arquivo contra registros inválidos; um erro de E/S no meio pode deixar o arquivo incompleto.
+
+### Memória
+- Comandos: `make test_missoes`; AddressSanitizer: `gcc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined -Iinclude missoes/M10/test_m10.c src/persistencia.c src/lse.c src/musica.c`; o `demo` também foi executado com AddressSanitizer.
+- Resultado: sem erros de memória nem vazamentos em M07 a M10 e no `demo`.
+- Se `biblioteca_salvar` deixar de validar antes de abrir com `"w"`, o `test_m10` falha (o arquivo "antigo" é apagado).
+
+
 

@@ -89,3 +89,16 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - Duplicatas: a mesma música pode estar várias vezes na fila (e no histórico). Se a próxima já for a atual, só se consome a entrada.
 - Propriedade: o player nunca libera músicas; excluir uma música da biblioteca exigiria antes retirá-la das estruturas do player (referências pendentes).
 
+## M10 — Persistência da biblioteca
+- Novo módulo `persistencia` (`persistencia.h`/`persistencia.c`), que depende de `lse` e `musica`. **A LSE continua genérica**; só este módulo conhece `t_musica` e o formato do arquivo.
+- Fluxo: `LSE → percurso → serialização → arquivo` e `arquivo → desserialização → inserção no fim → LSE`. Gravam-se **valores** (`id`, `titulo`, `artista`, `duracao`), nunca ponteiros: os endereços de uma execução não existem na seguinte.
+- **Callback sem contexto:** `lse_percorrer` entrega só a carga. Usamos uma variável privada do módulo (`FILE *` + indicador de erro), reinicializada em cada chamada. Isso torna `biblioteca_salvar` sequencial, não reentrante e não thread-safe. Uma alternativa seria uma versão de `lse_percorrer` com parâmetro de contexto (`void *`), mas isso alteraria a interface da LSE, que deve ser preservada.
+- **Salvar:** valida todos os registros antes de abrir com `"w"` (abrir com `"w"` apaga o conteúdo anterior). Depois grava e confere cada escrita e o `fclose`.
+- **Carregar:** lê caractere a caractere com limite de linha, divide em quatro campos, valida e só então chama `musica_criar` e `lse_inserir_fim`. Em erro: fecha o arquivo e destrói a lista parcial com `musica_destruir`; se a inserção falhar, libera a música que não entrou.
+- **Como evitar vazamentos em arquivo inválido?** Toda saída com erro passa pelo mesmo ponto de limpeza (`fclose` + `lse_destruir(lista, musica_destruir)`), e uma música criada que não é inserida é destruída na hora.
+- **Como proteger o arquivo de falhas de escrita?** Validamos antes de truncar e verificamos `fprintf`, `ferror` e `fclose`. Mesmo assim, uma falha de E/S no meio pode deixar o arquivo incompleto; gravar em arquivo temporário e renomear (`rename`) seria a extensão para tornar a troca atômica.
+- **Limites do formato:** textos de 1 a 79 bytes sem `;`, CR, LF ou NUL; linhas de até 255 bytes; sem escape de `;` (uma música com `;` no título não pode ser salva); IDs não precisam ser únicos.
+- **Troca de biblioteca (propriedade):** o player guarda referências para as músicas da biblioteca. Por isso: carregar a nova biblioteca e criar o novo player antes da troca; destruir o player antigo **antes** da biblioteca antiga. Se algo falhar, mantém-se o estado anterior.
+- Complexidade: salvar O(n), carregar O(n), destruir a lista parcial O(n); memória auxiliar O(1) além da lista carregada.
+
+

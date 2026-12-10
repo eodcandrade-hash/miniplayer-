@@ -83,3 +83,13 @@
 - Evidências de testes: antes, `test_m09` não compilava (funções inexistentes). Depois: `M09: testes aprovados.`; M07 e M08 continuam passando; sem erros de memória com AddressSanitizer.
 - Próxima ação: persistência da biblioteca em arquivo (M10).
 
+## Missão M10 — 04/12
+- Integrantes e papéis: Gabriel codifica, Ester revisa.
+- Objetivo: salvar a biblioteca em arquivo de texto e reconstruí-la em outra execução.
+- O que implementamos: `include/persistencia.h` e `src/persistencia.c` com `biblioteca_salvar` e `biblioteca_carregar`; o programa curto de demonstração `src/demo.c` (alvo `make demo`) com duas execuções (`salvar` e `carregar`); teste próprio `teste_proprio` no `test_m10.c`.
+- Decisão técnica e justificativa: o formato é uma linha por música (`id;titulo;artista;duracao`), pois gravar valores em texto permite reconstruir a lista sem ponteiros. Em `salvar`, todos os registros são validados antes de abrir com `"w"`, porque abrir apaga o arquivo antigo. Em `carregar`, lemos caractere a caractere com limite de 255 bytes para detectar linha longa e NUL, e validamos antes de `musica_criar`. O contexto do callback (`FILE *` e erro) é uma variável privada do módulo, o que torna a função sequencial e não reentrante (documentado).
+- Problema encontrado e solução: (1) `strnlen` não existe em `-std=c11` (aviso de declaração implícita); trocamos por um laço que olha no máximo 80 bytes. (2) Em erro de carga é preciso destruir a lista parcial com `musica_destruir` e, se a inserção falhar, liberar a música que ainda não entrou na lista. (3) Na troca de biblioteca, o player antigo deve ser destruído antes da biblioteca antiga.
+- Evidências de testes: antes, `test_m10` não compilava (`persistencia.h` não existia). Depois: `M10: testes passaram`, com ida e volta, vazia, CRLF, última linha sem quebra, entradas inválidas, linha longa, NUL e arquivo existente preservado; sem erros de memória com AddressSanitizer. Duas execuções do `demo` (`salvar` e depois `carregar`) mostram a mesma biblioteca.
+- Próxima ação: revisar a documentação e fazer o commit da M10.
+
+

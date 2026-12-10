@@ -18,6 +18,11 @@ $(BUILD)/test_fila: tests/test_fila.c src/fila.c src/lse.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@
 test: $(BUILD)/test_musica $(BUILD)/test_lse $(BUILD)/test_pilha $(BUILD)/test_fila
 	@set -e; for t in $(BUILD)/test_musica $(BUILD)/test_lse $(BUILD)/test_pilha $(BUILD)/test_fila; do echo "== $$t =="; ./$$t; done
+# Demonstracao: ./build/demo salvar data/biblioteca.txt  e depois  ./build/demo carregar data/biblioteca.txt
+.PHONY: demo
+demo: $(BUILD)/demo
+$(BUILD)/demo: src/demo.c src/persistencia.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@
 clean:
 	rm -rf $(BUILD)
 
