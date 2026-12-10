@@ -72,4 +72,9 @@ Executados em 02/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T22 | M05 | lse_inserir_ordenado | empates: ids 10, 10, 5, 10 (registro tipo música) | 5, depois os 10 na ordem de chegada | estável: primeira, segunda, terceira | passou |
 | T23 | M05 | lse_inserir_ordenado | lista `NULL`, comparador `NULL` | retorna 0; lista inalterada | retornou 0; tamanho e primeiro iguais | passou |
 | T24 | M05 | inserção + remoção | remover 2 e reinserir; esvaziar e inserir de novo | volta à posição correta; lista reutilizável | conforme esperado | passou |
+| T25 | M06 | pilha LIFO | empilhar 1, 2; topo; desempilhar; empilhar 3 | saída 2, 3, 1; topo não remove | conforme esperado | passou |
+| T26 | M06 | pilha vazia e `NULL` | topo e desempilhar em pilha vazia e `NULL`; empilhar em `NULL` | `NULL` / `NULL` / 0 | conforme esperado | passou |
+| T27 | M06 | pilhas independentes | duas pilhas com registros diferentes | operações em uma não afetam a outra | conforme esperado | passou |
+| T28 | M06 | pilha_destruir | 3 cargas no heap; 1 desempilhada; destruir com callback | callback chamado 2 vezes | 2 chamadas | passou |
+| T29 | M06 | intercalação (teste próprio) | empilhar/topo/desempilhar misturados | ordem LIFO correta ao longo de toda a sequência | conforme esperado | passou |
 

@@ -147,3 +147,21 @@ Para **cada função**, preencher:
 
 ---
 
+## M06 — TAD Pilha (`include/pilha.h`, `src/pilha.c`)
+
+**Composição:** a pilha guarda apenas um `t_lse *lista` (privado) e delega tudo a `lse_*`. O **topo** é o **início** da lista. Não há código de encadeamento na pilha. Cargas `NULL` não devem ser usadas: `NULL` também é o retorno de pilha vazia.
+
+| Função | Delega para | Pré-condições | Retorno | Custo |
+|---|---|---|---|---|
+| `t_pilha *pilha_criar(void)` | `lse_criar` | nenhuma | pilha vazia; `NULL` se faltar memória (libera alocação parcial) | O(1) |
+| `int pilha_empilhar(t_pilha *pilha, void *carga)` | `lse_inserir_inicio` | pilha válida | `1` sucesso; `0` se pilha `NULL` ou falta de memória (pilha inalterada) | O(1) |
+| `void *pilha_desempilhar(t_pilha *pilha)` | `lse_remover_inicio` | nenhuma | carga do topo (sem liberá-la); `NULL` se vazia ou `NULL` | O(1) |
+| `void *pilha_topo(const t_pilha *pilha)` | `lse_primeiro` | nenhuma | carga do topo **sem remover**; `NULL` se vazia ou `NULL` | O(1) |
+| `void pilha_destruir(t_pilha *pilha, void (*destruir_carga)(void *))` | `lse_destruir` | `pilha` `NULL` ou válida | nada; `NULL` não faz nada | O(n) |
+
+- **Memória:** a pilha aloca nós e a si mesma. **Não copia nem é dona das cargas**, salvo se `destruir_carga != NULL` na destruição, que então libera cada carga restante (só use se cada carga tiver dono exclusivo). Para guardar referências emprestadas (por exemplo, músicas da biblioteca), destrua com `NULL`.
+- **Invariantes:** as da LSE, valendo para a lista interna. Duas pilhas criadas separadamente são independentes.
+- **Testes:** `missoes/M06/test_m06.c` (LIFO, topo não destrutivo, vazio, `NULL`, independência, propriedade das cargas e o teste próprio `intercalacao`); `tests/test_pilha.c`.
+
+---
+

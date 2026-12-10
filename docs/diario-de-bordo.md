@@ -46,3 +46,12 @@
 - Evidências de testes: antes, `test_m05` falhava (`assert(1==0)` e função sem implementação). Depois: `M05: todos os testes passaram.`, e M02, M03 e M04 continuam passando.
 - Próxima ação: pilha (M06).
 
+## Missão M06 — 25/11
+- Integrantes e papéis: Gabriel codifica, Ester revisa.
+- Objetivo: TAD Pilha genérico, LIFO, reutilizando a lista.
+- O que implementamos: as cinco funções de `src/pilha.c`, só com delegação a `lse_*`: `pilha_criar` (`lse_criar`), `pilha_empilhar` (`lse_inserir_inicio`), `pilha_desempilhar` (`lse_remover_inicio`), `pilha_topo` (`lse_primeiro`) e `pilha_destruir` (`lse_destruir`). Teste próprio `intercalacao` no `test_m06.c`.
+- Decisão técnica e justificativa: o topo é o início da lista (O(1)); remover no fim custaria O(n). Em `pilha_criar`, se a lista não puder ser criada, liberamos a pilha já alocada (falha parcial). Não validamos carga `NULL`, conforme o enunciado, mas documentamos a ambiguidade. A pilha não copia cargas.
+- Problema encontrado e solução: era preciso incluir `<stdlib.h>` para `malloc`/`free`, e `pilha_destruir` precisa liberar a pilha **depois** da lista.
+- Evidências de testes: antes, `test_pilha` falhava (`pilha_criar` devolvia `NULL`). Depois: `M06: todos os testes passaram.` e `test_pilha: OK`; sem erros de memória com AddressSanitizer.
+- Próxima ação: histórico e navegação (M07).
+

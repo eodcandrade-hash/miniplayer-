@@ -54,3 +54,10 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - **Por que inserir no início é O(1) e a inserção ordenada O(n)?** A primeira não precisa procurar a posição; a segunda precisa percorrer a lista até achá-la.
 - **Risco de critérios diferentes:** se duas inserções usarem critérios distintos, a lista deixa de estar ordenada para qualquer um dos dois e a posição achada passa a ser incorreta. Cada lista deve usar um único critério.
 
+## M06 — Pilha
+- `pilha.c` contém só `struct pilha { t_lse *lista; }` e delegações a `lse_*`: não acessa `t_elem` nem campos de `t_lse`. A pilha **compõe** a lista (tem uma lista); não duplica o código de encadeamento.
+- Topo da pilha = início da lista, porque inserir e remover no início são O(1). Remover no fim de uma LSE sem `fim` custaria O(n), pois é preciso achar o penúltimo nó.
+- `pilha_topo` só consulta (`lse_primeiro`); remover é função de `pilha_desempilhar`.
+- Estado após empilhar A, B, C, consultar o topo, desempilhar e empilhar D: topo → D, B, A. Saída restante: D, B, A. (O C saiu no desempilhar.)
+- A pilha do histórico guarda ponteiros de músicas da biblioteca: destruí-la com callback `NULL` não libera as músicas.
+
