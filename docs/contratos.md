@@ -62,3 +62,31 @@ Para **cada função**, preencher:
 
 ---
 
+## M03 — Inserção no início, percurso e destruição
+
+### `int lse_inserir_inicio(t_lse *lista, void *carga)`
+- **Pré-condições:** `lista` válida. `carga` pode ser `NULL`.
+- **Pós-condições:** novo nó no início apontando para o antigo primeiro; `tamanho` aumenta em 1; a carga é **guardada por referência**, sem cópia.
+- **Retorno:** `1` no sucesso; `0` se `lista == NULL` ou se faltar memória (lista inalterada).
+- **Memória:** aloca um nó (`t_elem`). A carga continua pertencendo a quem a inseriu. **Custo:** O(1).
+- **Decisão:** carga `NULL` é aceita ("um nó ainda é um nó"). Isso gera ambiguidade com o retorno `NULL` de busca/remoção; por isso a M04 não usa cargas `NULL` (ver abaixo).
+- **Testes:** `test_m03.c` (`teste_encadeamento_e_percurso`, `teste_carga_generica`), `tests/test_lse.c`.
+
+### `void lse_percorrer(const t_lse *lista, t_lse_visitar visitar)`
+- **Tipo:** `typedef void (*t_lse_visitar)(void *carga);`
+- **Pré-condições:** o callback não deve inserir nem remover nós da lista durante o percurso.
+- **Pós-condições:** `visitar` é chamado uma vez por nó, do início ao fim; a lista não é modificada.
+- **Retorno:** nenhum. Não faz nada se `lista == NULL` ou `visitar == NULL`; em lista vazia o callback não é chamado.
+- **Memória:** não aloca nem libera. **Custo:** O(n).
+- **Testes:** `test_m03.c`; `conferir` em `test_m04.c`.
+
+### `void lse_destruir(t_lse *lista, void (*destruir_carga)(void *))`
+- **Pré-condições:** `lista` é `NULL` ou foi criada por `lse_criar` e ainda não foi destruída.
+- **Pós-condições:** todos os nós e a própria lista são liberados. Se `destruir_carga != NULL`, é chamada **uma vez por nó**, antes de liberar o nó; se for `NULL`, as cargas não são tocadas (não se presume que estejam no heap).
+- **Retorno:** nenhum. `lista == NULL` não faz nada.
+- **Memória:** libera nós e lista. Quem ainda tiver ponteiro para a lista ou, no caso de `destruir_carga != NULL`, para as cargas, não pode mais usá-los.
+- **Implementação:** o ponteiro `prox` é guardado antes de `free` do nó atual.
+- **Testes:** `test_m03.c` (`teste_destruicao_com_callback`), M04 (destruição com `NULL`); executados com AddressSanitizer/LeakSanitizer sem erros.
+
+---
+

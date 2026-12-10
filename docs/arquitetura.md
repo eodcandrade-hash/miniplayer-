@@ -28,3 +28,8 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - **Por que `void *`?** A lista guarda qualquer tipo (`int`, `t_musica`...) sem conhecê-lo. O custo é perder a checagem de tipos do compilador; quem chama é responsável por usar a carga com o tipo correto.
 - **Quem é dono das cargas?** Quem as cria. A lista é dona apenas dos **nós**. Só `lse_destruir` com callback não nulo libera cargas.
 
+## M03 — Lista: inserção no início, percurso, destruição
+- `lse_percorrer` permite a quem usa a lista visitar os elementos por callback (`t_lse_visitar`), sem ver `t_elem`.
+- Função auxiliar privada `static criar_elem_lse` centraliza a alocação de nós; é usada por todas as inserções.
+- Diagrama (inserção no início): `inicio → [c] → [b] → [a] → NULL`.
+

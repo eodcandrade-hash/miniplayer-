@@ -18,16 +18,17 @@ Projeto integrador progressivo, em duplas, em C. Reprodução **simulada**.
 ## Como documentar
 Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` e `docs/relatorio-testes.md` a cada missão. Ver `GUIA_ESTUDANTE.md`.
 
-## Estado atual (após a M02)
+## Estado atual (após a M03)
 | Missão | Conteúdo | Situação |
 |---|---|---|
 | M01 | `musica_criar` / `musica_destruir` | concluída |
 | M02 | `lse_criar`, `lse_tamanho`, `lse_primeiro` | concluída |
+| M03 | `lse_inserir_inicio`, `lse_percorrer`, `lse_destruir` | concluída |
 
 ## Como executar o que existe hoje
 ```bash
 make                       # compila o miniplayer
-make test_missoes          # testes das missões M02 a M02
+make test_missoes          # testes das missões M02 a M03
 make build/test_musica && ./build/test_musica   # M01
 ```
 `make test` roda os testes do kit (música, lista, pilha e fila).

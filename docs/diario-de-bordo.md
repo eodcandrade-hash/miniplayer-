@@ -19,3 +19,12 @@
 - Evidências de testes: antes, `make -f missoes/M02/Makefile.incremental test_m02` não compilava. Depois: `M02: teste de contrato passou.`
 - Próxima ação: inserção no início, percurso e destruição (M03).
 
+## Missão M03 — 16/11
+- Integrantes e papéis: Ester codifica, Gabriel revisa.
+- Objetivo: inserir no início, percorrer com callback e destruir a lista.
+- O que implementamos: `lse_inserir_inicio`, `lse_percorrer`, `lse_destruir`, a função auxiliar privada `criar_elem_lse` e os testes do `test_m03.c` (que tinham `assert(1==0)` como lacunas).
+- Decisão técnica e justificativa: carga `NULL` é aceita na inserção (um nó ainda é um nó). `lse_destruir` chama o destrutor uma vez por nó e, com `NULL`, não toca nas cargas.
+- Problema encontrado e solução: (1) o código antigo fazia `novo->inicio = novo` e não retornava valor; o certo é `novo->prox = lista->inicio; lista->inicio = novo;`. (2) Na destruição é preciso guardar `prox` antes do `free`. (3) O enunciado da M03 cita `t_visitar` na assinatura, mas define `t_lse_visitar`; adotamos `t_lse_visitar` em todo o projeto. (4) `lse.h` usava `t_lse_comparador` num ponto e `t_comparador` em outros; unificamos em `t_lse_comparador`.
+- Evidências de testes: `M03: todos os testes passaram.`; sem erros de memória com AddressSanitizer/LeakSanitizer.
+- Próxima ação: inserir no fim, buscar e remover (M04).
+

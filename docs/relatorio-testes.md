@@ -26,4 +26,9 @@ Executados em 20/11/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T04 | M01 | musica_criar | título `NULL`, artista `NULL`, duração -1 | retorna `NULL` | `NULL` nos três casos | passou |
 | T05 | M01 | musica_destruir | `NULL` e música válida | sem falha; memória liberada | sem falha, sem vazamentos | passou |
 | T06 | M02 | lse_criar/tamanho/primeiro | lista recém-criada | `l != NULL`, tamanho 0, primeiro `NULL` | conforme esperado | passou |
+| T07 | M03 | lse_inserir_inicio / percurso | 1 elemento; depois 3 elementos (a, b, c) | tamanho correto; percurso c, b, a | conforme esperado | passou |
+| T08 | M03 | lse_percorrer | lista vazia, lista `NULL`, callback `NULL` | callback nunca chamado | 0 visitas | passou |
+| T09 | M03 | lse_inserir_inicio | carga `int`, registro tipo música e carga `NULL` | lista genérica; carga `NULL` aceita | conforme esperado | passou |
+| T10 | M03 | lse_inserir_inicio | `lista == NULL` | retorna 0, sem acesso inválido | retornou 0 | passou |
+| T11 | M03 | lse_destruir | 3 cargas no heap + callback; lista vazia; `NULL` | callback chamado 3 vezes; 0 vezes nos demais | 3 / 0 / 0 | passou |
 
