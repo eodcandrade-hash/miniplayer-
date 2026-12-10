@@ -25,4 +25,5 @@ Executados em 20/11/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T03 | M01 | musica_criar | título e artista com 199 caracteres | truncados em 79 e terminados em `\0` | `strlen == 79` nos dois | passou |
 | T04 | M01 | musica_criar | título `NULL`, artista `NULL`, duração -1 | retorna `NULL` | `NULL` nos três casos | passou |
 | T05 | M01 | musica_destruir | `NULL` e música válida | sem falha; memória liberada | sem falha, sem vazamentos | passou |
+| T06 | M02 | lse_criar/tamanho/primeiro | lista recém-criada | `l != NULL`, tamanho 0, primeiro `NULL` | conforme esperado | passou |
 

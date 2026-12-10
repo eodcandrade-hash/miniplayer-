@@ -35,3 +35,30 @@ Para **cada função**, preencher:
 
 ---
 
+## M02 — TAD Lista Simplesmente Encadeada: criação e consultas (`include/lse.h`, `src/lse.c`)
+
+### `t_lse *lse_criar(void)`
+- **Pré-condições:** nenhuma.
+- **Pós-condições:** lista vazia: `inicio == NULL` e `tamanho == 0`.
+- **Retorno:** ponteiro para a lista; `NULL` se faltar memória.
+- **Memória:** aloca só a estrutura da lista. Quem chama libera com `lse_destruir`.
+- **Invariantes:** todas as invariantes da LSE (acima) valem para a lista vazia.
+- **Testes:** `missoes/M02/TESTE_INCREMENTAL_M02.c`; `missoes/M03/test_m03.c`.
+
+### `int lse_tamanho(const t_lse *lista)`
+- **Pré-condições:** nenhuma. **Decisão da dupla:** `lista == NULL` é tratada como lista sem elementos.
+- **Pós-condições:** a lista não é modificada.
+- **Retorno:** número de nós; `0` para lista vazia ou `NULL`.
+- **Memória:** não aloca nem libera. **Custo:** O(1) (lê o campo `tamanho`).
+- **Testes:** M02, M03 e M04 (`conferir` em `test_m04.c`).
+
+### `void *lse_primeiro(const t_lse *lista)`
+- **Pré-condições:** nenhuma.
+- **Pós-condições:** a lista não é modificada (apenas consulta, não remove).
+- **Retorno:** carga do primeiro nó; `NULL` se a lista for `NULL` ou estiver vazia.
+- **Memória:** não aloca nem libera. A carga continua pertencendo a quem a inseriu.
+- **Observação:** como a carga `NULL` é permitida (ver M03), `NULL` pode significar "vazia" ou "primeiro nó com carga nula"; use `lse_tamanho` para distinguir.
+- **Testes:** M02, M03, M04.
+
+---
+

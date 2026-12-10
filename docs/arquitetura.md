@@ -23,3 +23,8 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - `musica.c` é independente: só usa `stdlib.h` e `string.h`. `t_musica` guarda cópias dos textos em arrays de 80 bytes, evitando que a música dependa do tempo de vida de strings alheias.
 - `musica_destruir` recebe `void *` para ser usada como callback de `lse_destruir` sem conversões.
 
+## M02 — Lista: criação e consultas
+- `lse.h` expõe apenas o tipo opaco `t_lse`. `t_elem` (nó com `void *carga` e `prox`) e os campos de `t_lse` (`inicio`, `tamanho`) ficam **só em `lse.c`**.
+- **Por que `void *`?** A lista guarda qualquer tipo (`int`, `t_musica`...) sem conhecê-lo. O custo é perder a checagem de tipos do compilador; quem chama é responsável por usar a carga com o tipo correto.
+- **Quem é dono das cargas?** Quem as cria. A lista é dona apenas dos **nós**. Só `lse_destruir` com callback não nulo libera cargas.
+

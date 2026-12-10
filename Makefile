@@ -14,3 +14,21 @@ test: $(BUILD)/test_musica
 	@set -e; for t in $(BUILD)/test_musica; do echo "== $$t =="; ./$$t; done
 clean:
 	rm -rf $(BUILD)
+
+# -----------------------------------------------------------
+# MiniPlayer: testes incrementais das missoes
+# -----------------------------------------------------------
+
+# Descobre automaticamente as missoes instaladas.
+ARQUIVOS_MISSOES := $(wildcard missoes/M*/Makefile.incremental)
+
+# Define os nomes dos testes, inclusive o da M02.
+TESTES_MISSOES := $(patsubst missoes/M%/Makefile.incremental,test_m%,$(ARQUIVOS_MISSOES))
+
+# Incorpora as regras de cada missao, sem alterar seus arquivos.
+-include $(ARQUIVOS_MISSOES)
+
+.PHONY: test_missoes
+
+# Executa todos os testes das missoes instaladas.
+test_missoes: $(TESTES_MISSOES)
