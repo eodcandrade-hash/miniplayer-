@@ -84,4 +84,28 @@ Executados em 02/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T34 | M07 | argumentos inválidos | player `NULL`, música `NULL`, player vazio | retorna 0 / `NULL`, sem alterar o estado | conforme esperado | passou |
 | T35 | M07 | referências emprestadas | `player_destruir` depois do uso | músicas continuam válidas (ids intactos) | conforme esperado | passou |
 | T36 | M07 | repetida no histórico (teste próprio) | A, B, A; anterior ×2; avançar ×2 | percorre A, B, A nos dois sentidos | conforme esperado | passou |
+| T37 | M08 | fila FIFO | enfileirar 1, 2; frente; desenfileirar; enfileirar 3 | saída 1, 2, 3; frente não remove | conforme esperado | passou |
+| T38 | M08 | fila vazia e `NULL` | frente/desenfileirar em fila vazia e `NULL`; destruir `NULL` | `NULL`; sem falha | conforme esperado | passou |
+| T39 | M08 | fila_destruir | 2 cargas no heap, 1 desenfileirada | callback chamado 1 vez (só a restante) | 1 chamada | passou |
+| T40 | M08 | lista mista (ponteiro `fim`) | inserir início/fim/ordenado e remover início/chave em sequência | ordem e tamanho corretos em toda a sequência | conforme esperado | passou |
+| T41 | M08 | `fim` após remoções (teste próprio) | remover último nó, remover único, inserir fim e ordenado no final | `fim` continua correto | conforme esperado | passou |
+
+### Antes e depois da M05–M08
+- M05: `test_m05` falhava (`assert(1==0)` e função sem implementação).
+- M06: `test_pilha` falhava (`pilha_criar` devolvia `NULL`).
+- M07: `test_m07` não compilava (`player.h` não existia).
+- M08: `test_m08` e `test_fila` falhavam (`fila_criar` devolvia `NULL`).
+- M08 antes da otimização (sem `fim`): `test_m08` passou. Enfileirar era O(n).
+- M08 depois da otimização (com `fim`): `test_m08` continua passando, e M03 a M07 também (regressão). Enfileirar é O(1) (por inspeção do código, pois testes funcionais não provam complexidade).
+
+### Casos-limite (M05–M08)
+- Estrutura vazia: T21, T24, T26, T30, T34, T38.
+- Estrutura com um elemento: T22, T25, T40, T41.
+- Chave/elemento inexistente: T26, T34, T38.
+- Falha de alocação: não simulada nos testes automatizados (ver estratégia na seção M01–M04). Pelo código, `player_reproduzir`, `player_anterior` e `player_avancar` só mudam o estado depois de empilhar com sucesso; `lse_inserir_ordenado`, `lse_inserir_fim` e `lse_inserir_inicio` criam o nó antes de mexer nos ponteiros.
+
+### Memória
+- Comandos: `make test` (testes do kit: música, lista, pilha e fila); `make test_missoes` (M02 a M08); AddressSanitizer: `gcc -std=c11 -Wall -Wextra -g -fsanitize=address,undefined -Iinclude <teste.c> <fontes.c>`.
+- Ferramentas: AddressSanitizer, UndefinedBehaviorSanitizer e LeakSanitizer; todos os testes M03 a M08 sem erros nem vazamentos.
+- Os testes detectam defeitos no ponteiro `fim`: ao remover propositalmente a atualização de `fim` em `lse_remover`, em `lse_inserir_ordenado` ou em `lse_inserir_inicio`, o `test_m08` falha.
 

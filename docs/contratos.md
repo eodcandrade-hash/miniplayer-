@@ -187,3 +187,45 @@ Para **cada função**, preencher:
 
 ---
 
+## M08 — Fila e otimização da LSE
+
+### Etapa A — TAD Fila (`include/fila.h`, `src/fila.c`)
+**Composição:** a fila guarda só um `t_lse *lista` (privado) e delega tudo a `lse_*`. Entra pelo **fim** e sai pelo **início**. Cargas `NULL` não devem ser usadas (ambíguo com fila vazia, mesma política da LSE).
+
+| Função | Delega para | Retorno | Custo |
+|---|---|---|---|
+| `t_fila *fila_criar(void)` | `lse_criar` | fila vazia; `NULL` se faltar memória (libera alocação parcial) | O(1) |
+| `int fila_enfileirar(t_fila *fila, void *carga)` | `lse_inserir_fim` | `1` sucesso; `0` se fila `NULL` ou falta de memória (fila inalterada) | O(n) antes da etapa B; **O(1)** depois |
+| `void *fila_desenfileirar(t_fila *fila)` | `lse_remover_inicio` | carga da frente (sem liberá-la); `NULL` se vazia ou `NULL` | O(1) |
+| `void *fila_frente(const t_fila *fila)` | `lse_primeiro` | carga da frente **sem remover**; `NULL` se vazia ou `NULL` | O(1) |
+| `void fila_destruir(t_fila *fila, void (*destruir_carga)(void *))` | `lse_destruir` | nada; `NULL` não faz nada | O(n) |
+
+- **Memória:** a fila não copia cargas. `fila_desenfileirar` devolve a carga sem liberá-la. Com `destruir_carga != NULL`, só as cargas ainda na fila são liberadas; com `NULL`, nenhuma.
+- **Testes:** `missoes/M08/test_m08.c` (FIFO, propriedade, lista mista); `tests/test_fila.c`.
+
+### Etapa B — Ponteiro `fim` na LSE (`src/lse.c`)
+Acrescentado **apenas** à representação privada: `struct lse { t_elem *inicio; t_elem *fim; int tamanho; }`. O contrato público de nenhuma função mudou.
+
+**Invariantes novos:**
+- Lista vazia: `inicio == NULL`, `fim == NULL` e `tamanho == 0`.
+- Lista não vazia: `inicio` e `fim` não nulos; `fim` é alcançável a partir de `inicio` e `fim->prox == NULL`; o número de nós é `tamanho`.
+- Lista com um nó: `inicio == fim`.
+
+**Como cada operação mantém o `fim`:**
+
+| Operação | O que faz com `fim` |
+|---|---|
+| `lse_criar` | `fim = NULL` |
+| `lse_inserir_inicio` | se a lista estava vazia, `fim = novo` |
+| `lse_inserir_fim` | liga `fim->prox = novo` (sem percorrer) e `fim = novo`; em lista vazia, `inicio = fim = novo` |
+| `lse_inserir_ordenado` | se o nó entrou depois de todos (inclusive em empates), `fim = novo` |
+| `lse_remover_inicio` | se a lista ficou vazia, `fim = NULL` |
+| `lse_remover` | se removeu o último nó, `fim = ant` (que é `NULL` se era o único) |
+| `lse_destruir` | libera tudo; nada a atualizar |
+
+- **Complexidade:** inserir no fim passou de O(n) para O(1) (ligação direta ao último nó, sem laço). `lse_inserir_ordenado` e `lse_remover` continuam O(n) no pior caso. Espaço extra: O(1) por lista (um ponteiro).
+- **Em caso de falha** (falta de memória), nenhuma operação altera `inicio`, `fim` nem `tamanho`.
+- **Testes:** `test_m08.c` (`lista_mista`, que mistura todas as operações, e o teste próprio `fim_apos_remocoes`); regressão M03, M04 e M05.
+
+---
+

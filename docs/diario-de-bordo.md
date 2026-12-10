@@ -64,3 +64,13 @@
 - Evidências de testes: antes, `test_m07` nem compilava (`player.h` não existia). Depois: `M07: todos os testes passaram.`; sem erros de memória com AddressSanitizer.
 - Próxima ação: fila e otimização da lista (M08).
 
+## Missão M08 — 30/11
+- Integrantes e papéis: Gabriel codifica, Ester revisa.
+- Objetivo: TAD Fila (FIFO) por composição com a LSE e, depois, otimizar a inserção no fim com um ponteiro `fim`.
+- O que implementamos: (A) as cinco funções de `src/fila.c`, com delegação a `lse_*` (enfileirar usa `lse_inserir_fim`, desenfileirar usa `lse_remover_inicio`). (B) campo privado `t_elem *fim` em `struct lse` e revisão de **todas** as operações: criar, inserir início/fim/ordenado, remover início, remover por chave e destruir. Teste próprio `fim_apos_remocoes`.
+- Decisão técnica e justificativa: o `fim` só existe dentro de `lse.c`, então nenhum contrato público mudou. Os casos delicados são remover o último nó (`fim = ant`) e remover o único (`inicio` e `fim` viram `NULL`). Em `lse_inserir_ordenado`, `fim` é atualizado quando o nó entra depois de todos, inclusive nos empates.
+- Problema encontrado e solução: é fácil esquecer de atualizar o `fim` em operações que não parecem mexer no final (como `lse_remover` de um nó do final). Por isso escrevemos o teste `fim_apos_remocoes`. Quando o ponteiro `fim` é propositalmente removido de `lse_remover`, `lse_inserir_ordenado` ou `lse_inserir_inicio`, o `test_m08` falha.
+- Complexidade (por inspeção do código, pois testes funcionais não provam complexidade): `lse_inserir_fim` não tem laço, só `lista->fim->prox = novo`. Enfileirar passou de O(n) para O(1).
+- Evidências de testes: `test_m08` passou **antes** da otimização (fila sobre `lse_inserir_fim` com percurso) e **depois** (com `fim`). `M08: testes aprovados`; `make test_missoes` passa de M02 a M08; sem erros de memória com AddressSanitizer.
+- Próxima ação: atualizar a documentação final e fazer o commit da M08.
+

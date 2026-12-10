@@ -10,6 +10,7 @@ typedef struct elem {
 
 struct lse {
     t_elem *inicio;
+    t_elem *fim;
     int tamanho;
 };
 
@@ -34,6 +35,7 @@ t_lse *lse_criar(void) {
         return NULL;
     }
     nova->inicio = NULL;
+    nova->fim = NULL;
     nova->tamanho = 0;
     return nova;
 }
@@ -55,6 +57,39 @@ void *lse_primeiro(const t_lse *lista) {
     return lista->inicio->carga;
 }
 
+/*  M03: insercao no inicio, percurso e destruicao  */
+
+/* Insere no inicio em O(1). Guarda o ponteiro da carga (nao copia).
+ * Retorna 1 no sucesso; 0 se lista == NULL ou faltar memoria.
+ * Carga NULL e aceita (decisao da M03). */
+int lse_inserir_inicio(t_lse *lista, void *carga) {
+    if (lista == NULL) {
+        return 0;
+    }
+    t_elem *novo = criar_elem_lse(carga);
+    if (novo == NULL) {
+        return 0;
+    }
+    if (lista->inicio == NULL) {
+        lista->fim = novo; /* o unico no tambem e o ultimo */
+    }
+    novo->prox = lista->inicio;
+    lista->inicio = novo;
+    lista->tamanho++;
+    return 1;
+}
+
+/* Visita as cargas do inicio ao fim. Nao faz nada se lista ou visitar for NULL.
+ * O callback nao deve inserir nem remover nos da lista durante o percurso. */
+void lse_percorrer(const t_lse *lista, t_lse_visitar visitar) {
+    if (lista == NULL || visitar == NULL) {
+        return;
+    }
+    for (t_elem *cam = lista->inicio; cam != NULL; cam = cam->prox) {
+        visitar(cam->carga);
+    }
+}
+
 /* Libera todos os nos e a lista. Se destruir_carga != NULL, chama-a uma vez
  * por no (antes de liberar o no); com NULL, as cargas permanecem intactas.
  * lista == NULL nao faz nada. */
@@ -74,41 +109,11 @@ void lse_destruir(t_lse *lista, void (*destruir_carga)(void *)) {
     free(lista);
 }
 
-/*  M03: insercao no inicio, percurso e destruicao  */
-
-/* Insere no inicio em O(1). Guarda o ponteiro da carga (nao copia).
- * Retorna 1 no sucesso; 0 se lista == NULL ou faltar memoria.
- * Carga NULL e aceita (decisao da M03). */
-int lse_inserir_inicio(t_lse *lista, void *carga) {
-    if (lista == NULL) {
-        return 0;
-    }
-    t_elem *novo = criar_elem_lse(carga);
-    if (novo == NULL) {
-        return 0;
-    }
-    novo->prox = lista->inicio;
-    lista->inicio = novo;
-    lista->tamanho++;
-    return 1;
-}
-
-/* Visita as cargas do inicio ao fim. Nao faz nada se lista ou visitar for NULL.
- * O callback nao deve inserir nem remover nos da lista durante o percurso. */
-void lse_percorrer(const t_lse *lista, t_lse_visitar visitar) {
-    if (lista == NULL || visitar == NULL) {
-        return;
-    }
-    for (t_elem *cam = lista->inicio; cam != NULL; cam = cam->prox) {
-        visitar(cam->carga);
-    }
-}
-
 /* M04: insercao no fim, busca e remocao  */
 
 /* Insere no fim da lista. Retorna 1 no sucesso; 0 se lista == NULL ou faltar
  * memoria (lista inalterada).
- * Custo: O(n) - percorre a lista ate o ultimo no. */
+ * Custo: O(1) - usa o ponteiro "fim" (M08), sem percorrer a lista. */
 int lse_inserir_fim(t_lse *lista, void *carga) {
     if (lista == NULL) {
         return 0;
@@ -118,14 +123,11 @@ int lse_inserir_fim(t_lse *lista, void *carga) {
         return 0;
     }
     if (lista->inicio == NULL) {
-        lista->inicio = novo; /* lista vazia: o novo no e o primeiro */
+        lista->inicio = novo; /* lista vazia: o novo no e o primeiro... */
     } else {
-        t_elem *ultimo = lista->inicio;
-        while (ultimo->prox != NULL) {
-            ultimo = ultimo->prox;
-        }
-        ultimo->prox = novo; /* liga o novo no depois do ultimo */
+        lista->fim->prox = novo; /* liga o novo no depois do ultimo */
     }
+    lista->fim = novo; /* ...e sempre passa a ser o ultimo */
     lista->tamanho++;
     return 1;
 }
@@ -139,6 +141,9 @@ void *lse_remover_inicio(t_lse *lista) {
     t_elem *prim = lista->inicio;
     void *carga = prim->carga;
     lista->inicio = prim->prox;
+    if (lista->inicio == NULL) {
+        lista->fim = NULL; /* removeu o unico no: lista ficou vazia */
+    }
     free(prim);
     lista->tamanho--;
     return carga;
@@ -178,6 +183,9 @@ void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar) {
     } else {
         ant->prox = cam->prox;
     }
+    if (cam == lista->fim) {
+        lista->fim = ant; /* removeu o ultimo; ant e NULL se era o unico */
+    }
     void *carga = cam->carga;
     free(cam);
     lista->tamanho--;
@@ -212,6 +220,9 @@ int lse_inserir_ordenado(t_lse *lista, void *carga, t_lse_comparador comparar) {
        lista->inicio = novo; /* entra no inicio (ou lista vazia) */
    } else {
        ant->prox = novo;
+   }
+   if (atual == NULL) {
+       lista->fim = novo; /* entrou depois de todos: e o novo ultimo */
    }
    lista->tamanho++;
    return 1;

@@ -70,3 +70,10 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - Uma função auxiliar privada `transferir` evita duplicar a lógica de anterior e avançar (são simétricas).
 - Referências compartilhadas: as músicas pertencem à biblioteca (ou ao chamador nos testes). O player e as pilhas só guardam ponteiros e **nunca liberam** músicas.
 
+## M08 — Fila e ponteiro `fim`
+- `fila.c` segue o mesmo padrão da pilha (composição com `t_lse`): entra pelo fim com `lse_inserir_fim` e sai pelo início com `lse_remover_inicio`.
+- `struct lse` ganhou `t_elem *fim` (privado). Com ele, inserir no fim deixou de percorrer a lista, o que torna `fila_enfileirar` O(1).
+- Ao adicionar `fim`, todas as operações que mudam a estrutura foram revisadas (tabela em `contratos.md`). O ponto mais delicado é remover o último nó (`fim = ant`) ou o único (`inicio` e `fim` viram `NULL`).
+- Complexidade, antes e depois: enfileirar O(n) → O(1); desenfileirar, frente e destruir inalteradas.
+- Diagrama da fila A, B, C: `inicio → [A] → [B] → [C] ← fim`. Duas retiradas: `inicio → [C]`, com `inicio == fim`. Inserir D: `inicio → [C] → [D] ← fim`.
+
