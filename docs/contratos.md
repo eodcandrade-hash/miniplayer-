@@ -229,3 +229,23 @@ Acrescentado **apenas** à representação privada: `struct lse { t_elem *inicio
 
 ---
 
+## M09 — Integração da fila de reprodução (`include/player.h`, `src/player.c`)
+
+**Representação privada atualizada:** `t_musica *atual`, `t_pilha *historico`, `t_pilha *avanco` e **`t_fila *fila`** (próximas músicas). O player usa só as interfaces públicas de pilha e fila. As operações da M07 continuam com o mesmo contrato. A fila, como as pilhas, guarda **referências** para músicas que pertencem à biblioteca e **não aceita `NULL`**.
+
+| Função | Contrato |
+|---|---|
+| `int player_enfileirar(t_player *p, t_musica *m)` | Acrescenta a referência `m` ao **final** da fila. Retorna `1` no sucesso; `0` se `p` ou `m` forem `NULL` ou faltar memória (fila intacta). Não muda a música atual nem as pilhas. Repetidas são permitidas. Custo O(1). |
+| `t_musica *player_proxima(const t_player *p)` | **Consulta** a frente da fila sem retirar. `NULL` se a fila estiver vazia ou `p` for `NULL`. Custo O(1). |
+| `int player_proximo(t_player *p)` | Toca a frente da fila e retira **exatamente uma** entrada. Segue `player_reproduzir`: se for outra música, a atual vai para o histórico e o avanço é esvaziado; se for a mesma que já toca, só consome a entrada (histórico e avanço intactos); a primeira reprodução não empilha `NULL`. Retorna `1` no sucesso; `0` se `p` for `NULL`, a fila estiver vazia ou a reprodução falhar (fila e estado intactos). Custo O(k + 1), com k = tamanho do avanço. |
+| `t_player *player_criar(void)` | Agora também cria a fila. Se qualquer pilha ou a fila falhar, libera tudo que já foi alocado e retorna `NULL`. |
+| `void player_destruir(t_player *p)` | Libera as duas pilhas, a fila e o player. **Nunca libera músicas.** Aceita `NULL`. Custo O(h + a + q). |
+
+- **`player_anterior`, `player_avancar` e `player_reproduzir` não consomem a fila.** Próximo ≠ avançar: *próximo* consome a frente da fila; *avançar* recupera o topo da pilha de avanço.
+- **Ordem das operações em `player_proximo` (preserva o estado se algo falhar):** 1) consulta a frente (`fila_frente`); 2) chama `player_reproduzir`, que só altera o estado depois de empilhar com sucesso; 3) só então retira a entrada da fila. Se o passo 2 falhar, nada foi retirado.
+- **Propriedade:** a biblioteca possui as músicas; o player apenas as referencia. Não exclua músicas ainda referenciadas por ele.
+- **Invariantes:** nenhuma estrutura contém `NULL`; o histórico só tem elementos se houver música atual.
+- **Testes:** `missoes/M09/test_m09.c` (`integracao`, `limites`) e regressão M07 e M08.
+
+---
+

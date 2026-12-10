@@ -77,3 +77,15 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - Complexidade, antes e depois: enfileirar O(n) → O(1); desenfileirar, frente e destruir inalteradas.
 - Diagrama da fila A, B, C: `inicio → [A] → [B] → [C] ← fim`. Duas retiradas: `inicio → [C]`, com `inicio == fim`. Inserir D: `inicio → [C] → [D] ← fim`.
 
+## M09 — Integração da fila de reprodução
+- Papéis: a **lista** é a biblioteca de músicas; as **pilhas** são o histórico e o avanço; a **fila** são as próximas músicas. Nenhuma estrutura foi duplicada: o player só compõe `t_pilha` e `t_fila`, que por sua vez compõem `t_lse`. Dependências: `player → pilha, fila → lse`.
+- Diagrama:
+  `historico (base→topo)  |  atual  |  avanco (base→topo)`  e, à parte, `fila: frente → fim`.
+  `próximo`: toca a frente da fila (a atual vai para o histórico, o avanço é esvaziado).
+  `anterior` / `avançar`: só mexem nas pilhas; **não consomem a fila**.
+- Simulação (confere com o `test_m09.c`): reproduzir A; enfileirar B e C; próximo (atual B, histórico A, fila C); anterior (atual A, avanço B, fila C); próximo (atual C, avanço vazio, fila vazia); avançar falha.
+- **Por que o avanço ficou vazio?** Tocar uma música diferente (C no lugar de B) é uma nova ramificação, que invalida o que tinha sido "desfeito".
+- **Falha de alocação:** os testes não a simulam. `player_proximo` consulta a frente, reproduz e só depois retira da fila; `player_reproduzir` e `transferir` só alteram o estado depois de empilhar com sucesso. Se uma alocação falhar, a fila e as pilhas continuam como estavam. `player_criar` libera as pilhas, a fila e o player em falha parcial.
+- Duplicatas: a mesma música pode estar várias vezes na fila (e no histórico). Se a próxima já for a atual, só se consome a entrada.
+- Propriedade: o player nunca libera músicas; excluir uma música da biblioteca exigiria antes retirá-la das estruturas do player (referências pendentes).
+

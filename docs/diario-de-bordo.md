@@ -74,3 +74,12 @@
 - Evidências de testes: `test_m08` passou **antes** da otimização (fila sobre `lse_inserir_fim` com percurso) e **depois** (com `fim`). `M08: testes aprovados`; `make test_missoes` passa de M02 a M08; sem erros de memória com AddressSanitizer.
 - Próxima ação: atualizar a documentação final e fazer o commit da M08.
 
+## Missão M09 — 02/12
+- Integrantes e papéis: Ester codifica, Gabriel revisa.
+- Objetivo: integrar a fila de reprodução (M08) ao player (M07) sem duplicar estruturas.
+- O que implementamos: campo privado `t_fila *fila` em `src/player.c`; `player_enfileirar`, `player_proxima` e `player_proximo` (declaradas em `include/player.h`); criação e destruição do player passaram a incluir a fila.
+- Decisão técnica e justificativa: `player_proximo` consulta a frente da fila, chama `player_reproduzir` e só depois retira a entrada. Assim reaproveita as regras da M07 (mesma música não muda as pilhas, nova música esvazia o avanço, primeira reprodução não empilha `NULL`) e, se a reprodução falhar, a fila continua intacta. `anterior`, `avançar` e `reproduzir` não consomem a fila.
+- Problema encontrado e solução: como `player.c` passou a usar a fila, o `missoes/M07/Makefile.incremental` deixou de linkar (`undefined reference` a `fila_*`). Acrescentamos `src/fila.c` e `include/fila.h` na lista de dependências dele, sem alterar o teste da M07.
+- Evidências de testes: antes, `test_m09` não compilava (funções inexistentes). Depois: `M09: testes aprovados.`; M07 e M08 continuam passando; sem erros de memória com AddressSanitizer.
+- Próxima ação: persistência da biblioteca em arquivo (M10).
+

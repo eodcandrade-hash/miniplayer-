@@ -109,3 +109,21 @@ Executados em 02/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 - Ferramentas: AddressSanitizer, UndefinedBehaviorSanitizer e LeakSanitizer; todos os testes M03 a M08 sem erros nem vazamentos.
 - Os testes detectam defeitos no ponteiro `fim`: ao remover propositalmente a atualização de `fim` em `lse_remover`, em `lse_inserir_ordenado` ou em `lse_inserir_inicio`, o `test_m08` falha.
 
+---
+
+## Resultados — M09 e M10
+Executados em 05/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
+
+| ID | Missão | Função/contrato | Entrada/cenário | Resultado esperado | Resultado obtido | Status |
+|---|---|---|---|---|---|---|
+| T42 | M09 | player_proximo / navegação | reproduzir A; enfileirar B, C; próximo; anterior; próximo; avançar | atual B, A, C; avanço vazio; avançar falha | conforme esperado | passou |
+| T43 | M09 | independência fila × pilhas | anterior e avançar com a fila cheia | a frente da fila não muda | `player_proxima` continua C | passou |
+| T44 | M09 | fila vazia | próximo e próxima em player recém-criado | `0` e `NULL` | conforme esperado | passou |
+| T45 | M09 | argumentos inválidos | player `NULL`, música `NULL` | `0` / `NULL`, sem alteração | conforme esperado | passou |
+| T46 | M09 | duplicatas | enfileirar a mesma música duas vezes; próximo duas vezes | cada próximo consome 1 entrada; a mesma que já toca não muda as pilhas | `anterior` devolve 0 (histórico vazio) | passou |
+| T47 | M09 | primeira reprodução | próximo com atual `NULL` | toca sem empilhar `NULL` | conforme esperado | passou |
+| T48 | M09 | seleção direta | `player_reproduzir` com a fila cheia | não consome a fila | `player_proxima` inalterada | passou |
+| T49 | M09 | instâncias independentes | dois players, filas diferentes | destruir um não afeta o outro | conforme esperado | passou |
+| T50 | M09 | referências emprestadas | `player_destruir` | músicas continuam válidas (ids intactos) | conforme esperado | passou |
+| T51 | M09 | regressão M07 e M08 | `make test_m07`, `make test_m08` | continuam passando | passaram | passou |
+

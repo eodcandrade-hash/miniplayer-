@@ -18,7 +18,7 @@ Projeto integrador progressivo, em duplas, em C. Reprodução **simulada**.
 ## Como documentar
 Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` e `docs/relatorio-testes.md` a cada missão. Ver `GUIA_ESTUDANTE.md`.
 
-## Estado atual (após a M08)
+## Estado atual (após a M09)
 | Missão | Conteúdo | Situação |
 |---|---|---|
 | M01 | `musica_criar` / `musica_destruir` | concluída |
@@ -29,11 +29,12 @@ Preencher `docs/arquitetura.md`, `docs/contratos.md`, `docs/diario-de-bordo.md` 
 | M06 | TAD pilha (`pilha_*`) | concluída |
 | M07 | histórico e navegação (`player_*`) | concluída |
 | M08 | TAD fila (`fila_*`) e ponteiro `fim` na lista | concluída |
+| M09 | fila de reprodução no player (`player_enfileirar`, `player_proxima`, `player_proximo`) | concluída |
 
 ## Como executar o que existe hoje
 ```bash
 make                       # compila o miniplayer
-make test_missoes          # testes das missões M02 a M08
+make test_missoes          # testes das missões M02 a M09
 make build/test_musica && ./build/test_musica   # M01
 make build/test_lse && ./build/test_lse
 ```
@@ -49,4 +50,5 @@ Os testes de cada missão ficam em `missoes/Mxx/` e são incluídos pelo `Makefi
 - Pilha e fila só delegam a `lse_*`; o ponteiro `fim` é privado a `lse.c`.
 - O player guarda referências e nunca libera músicas.
 - `test_m04.c`: corrigido `t_musica` para `musica_t` (tipo local do arquivo), sem alterar nenhuma asserção.
+- O player agora tem uma fila de reprodução; `próximo` consome a fila e `anterior`/`avançar` só usam as pilhas.
 - `missoes/M07/Makefile.incremental`: acrescentado `src/fila.c` às dependências, pois o player passou a usar a fila.
