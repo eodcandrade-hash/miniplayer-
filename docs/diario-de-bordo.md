@@ -55,3 +55,12 @@
 - Evidências de testes: antes, `test_pilha` falhava (`pilha_criar` devolvia `NULL`). Depois: `M06: todos os testes passaram.` e `test_pilha: OK`; sem erros de memória com AddressSanitizer.
 - Próxima ação: histórico e navegação (M07).
 
+## Missão M07 — 27/11
+- Integrantes e papéis: Ester codifica, Gabriel revisa.
+- Objetivo: controlador `t_player` com duas pilhas (histórico e avanço) para navegar entre músicas.
+- O que implementamos: `include/player.h` e `src/player.c` com `player_criar`, `player_reproduzir`, `player_anterior`, `player_avancar`, `player_atual` e `player_destruir`, mais a função privada `transferir`. Teste próprio `repetida_no_historico` no `test_m07.c`.
+- Decisão técnica e justificativa: `anterior` e `avançar` são simétricos, então ambos usam `transferir(origem, destino)`. Na transferência, primeiro consultamos o topo da origem, depois empilhamos a atual no destino e só então desempilhamos da origem; assim, se empilhar falhar, o estado anterior fica intacto. `player_reproduzir` com a mesma referência retorna 1 sem mexer em nada (preserva o avanço); com outra música, esvazia o avanço. O player só guarda referências e nunca libera músicas.
+- Problema encontrado e solução: a primeira reprodução não pode empilhar `NULL` (`atual == NULL`); tratamos esse caso à parte. `player_criar` precisa liberar o que já alocou se alguma pilha falhar (`pilha_destruir(NULL)` é aceito).
+- Evidências de testes: antes, `test_m07` nem compilava (`player.h` não existia). Depois: `M07: todos os testes passaram.`; sem erros de memória com AddressSanitizer.
+- Próxima ação: fila e otimização da lista (M08).
+

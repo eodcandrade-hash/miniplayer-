@@ -61,3 +61,12 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - Estado após empilhar A, B, C, consultar o topo, desempilhar e empilhar D: topo → D, B, A. Saída restante: D, B, A. (O C saiu no desempilhar.)
 - A pilha do histórico guarda ponteiros de músicas da biblioteca: destruí-la com callback `NULL` não libera as músicas.
 
+## M07 — Player (histórico e navegação)
+- Novo módulo `player` (`player.h`/`player.c`), com duas instâncias independentes de `t_pilha`: `historico` e `avanco`, mais a referência `atual`. Dependências: `player → pilha → lse`.
+- Diagrama:
+  `anterior`: `historico.topo → atual → avanco.topo`  (a atual vai para o avanço)
+  `avancar`: o inverso
+  `reproduzir(nova)`: `atual → historico`, `atual = nova`, avanço esvaziado.
+- Uma função auxiliar privada `transferir` evita duplicar a lógica de anterior e avançar (são simétricas).
+- Referências compartilhadas: as músicas pertencem à biblioteca (ou ao chamador nos testes). O player e as pilhas só guardam ponteiros e **nunca liberam** músicas.
+

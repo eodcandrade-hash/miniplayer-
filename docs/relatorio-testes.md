@@ -77,4 +77,11 @@ Executados em 02/12/2026 (GCC, `-std=c11 -Wall -Wextra -Wpedantic`, sem avisos).
 | T27 | M06 | pilhas independentes | duas pilhas com registros diferentes | operações em uma não afetam a outra | conforme esperado | passou |
 | T28 | M06 | pilha_destruir | 3 cargas no heap; 1 desempilhada; destruir com callback | callback chamado 2 vezes | 2 chamadas | passou |
 | T29 | M06 | intercalação (teste próprio) | empilhar/topo/desempilhar misturados | ordem LIFO correta ao longo de toda a sequência | conforme esperado | passou |
+| T30 | M07 | navegação | reproduzir A, B, C; anterior ×3; avançar ×3 | atual segue A, B, C; limites devolvem 0 | conforme esperado | passou |
+| T31 | M07 | ramificação | anterior e depois reproduzir D | avanço é esvaziado; `avançar` devolve 0 | conforme esperado | passou |
+| T32 | M07 | mesma música | reproduzir a música atual | retorna 1 e preserva o avanço | conforme esperado | passou |
+| T33 | M07 | players independentes | dois players com músicas diferentes | destruir um não afeta o outro | conforme esperado | passou |
+| T34 | M07 | argumentos inválidos | player `NULL`, música `NULL`, player vazio | retorna 0 / `NULL`, sem alterar o estado | conforme esperado | passou |
+| T35 | M07 | referências emprestadas | `player_destruir` depois do uso | músicas continuam válidas (ids intactos) | conforme esperado | passou |
+| T36 | M07 | repetida no histórico (teste próprio) | A, B, A; anterior ×2; avançar ×2 | percorre A, B, A nos dois sentidos | conforme esperado | passou |
 

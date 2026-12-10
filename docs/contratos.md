@@ -165,3 +165,25 @@ Para **cada função**, preencher:
 
 ---
 
+## M07 — Histórico e navegação (`include/player.h`, `src/player.c`)
+
+**Representação privada:** `t_musica *atual`, `t_pilha *historico` (músicas já tocadas; topo = mais recente) e `t_pilha *avanco` (músicas desfeitas por `player_anterior`; topo = próxima). O player usa só a interface pública de `pilha.h`. Ele **guarda referências**: as músicas são de quem as criou (a biblioteca, ou o chamador nos testes) e o player **nunca** as libera. Não se armazena `NULL` nas pilhas.
+
+| Função | Contrato |
+|---|---|
+| `t_player *player_criar(void)` | Sem música atual e com as duas pilhas vazias. `NULL` se faltar memória, liberando o que foi alocado. |
+| `int player_reproduzir(t_player *p, t_musica *m)` | Rejeita (`0`) `p` ou `m` `NULL`. Se a atual for diferente de `m`: empilha a atual no histórico (a primeira reprodução não empilha `NULL`), passa a tocar `m` e **esvazia o avanço**. Se `m` for a mesma referência que já toca: retorna `1` sem alterar nada (o avanço é preservado). Se empilhar falhar: retorna `0` e o estado anterior fica intacto. |
+| `int player_anterior(t_player *p)` | `0` se `p` for `NULL` ou o histórico estiver vazio (sem alterar nada). Senão: a atual vai para o avanço, o topo do histórico passa a ser a atual e retorna `1`. |
+| `int player_avancar(t_player *p)` | Simétrica: origem é o avanço e destino é o histórico. |
+| `t_musica *player_atual(const t_player *p)` | Música atual; `NULL` se não houver ou se `p` for `NULL`. Não altera nada. |
+| `void player_destruir(t_player *p)` | Libera as duas pilhas e o player; **nunca** as músicas. Aceita `NULL`. |
+
+- **Ordem segura em anterior/avançar** (função auxiliar privada `transferir`): consulta o topo da origem, empilha a atual no destino e **só então** remove da origem. Assim, se empilhar falhar, nada muda.
+- **Complexidade:** `player_anterior` e `player_avancar`, O(1). `player_reproduzir` é O(1) mais o custo de esvaziar o avanço: O(k), sendo k o tamanho do avanço. `player_destruir`: O(n + k), sendo n o tamanho do histórico e k o do avanço.
+- **Referências pendentes:** se a biblioteca excluir uma música, é preciso retirá-la do player antes (regra do README). O player não tem como saber.
+- **A mesma música pode aparecer em posições diferentes do histórico** (por exemplo, A, B, A).
+- **Invariantes:** o histórico só tem elementos se houver música atual; nenhuma pilha contém `NULL`.
+- **Testes:** `missoes/M07/test_m07.c` (navegação, limites, ramificação, mesma música, instâncias independentes, `NULL`, referências emprestadas e o teste próprio `repetida_no_historico`).
+
+---
+
